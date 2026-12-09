@@ -1,0 +1,361 @@
+/* 名刺アプリの動き: 画面の大きさ・一覧・詳細・取り込み・連絡先・設定 */
+'use strict';
+(function () {
+  const S = M.state = {
+    mode: 'spread', side: 'L', tab: 'all', group: 'kana', q: '', sel: null,
+    right: 'detail', backSide: false, imp: { stage: 'ask' }, delArm: false, wipeArm: false
+  };
+  let app, pgL, pgR, list, kx, cnt, cntu, lbl, tabsEl, grp, qIn, clr, cam, ntab;
+  let N = 9; // 1ページの行の数(画面の高さで変わる)
+  const $ = s => document.querySelector(s);
+  const todoList = () => M.data.all().filter(p => p.contact !== 'done').sort((a, b) => M.sortKey(a).localeCompare(M.sortKey(b), 'ja'));
+
+  /* ---------- 画面の大きさ ----------
+     横幅 760 以上の横長 = 開いた画面(見開き)、それ以外 = 閉じた画面(1ページ)
+     行は 40 ずつ。あまりは上下の余白に分けて、左右のページの線の高さをそろえる */
+  const screenSize = () => [document.documentElement.clientWidth, document.documentElement.clientHeight];
+  function layout() {
+    const [w, h] = screenSize();
+    const mode = ((w >= 760 && w > h) || w >= 1000) ? 'spread' : 'single';
+    if (mode !== S.mode) { S.mode = mode; S.side = 'L'; }
+    app.className = `${S.mode} side-${S.side}`;
+    const ph = pgL.clientHeight;
+    const fixed = 88 + 40 + 64;
+    let n, pt, pb;
+    if (S.mode === 'spread') {
+      const avail = ph - fixed - 48;
+      n = Math.max(3, Math.floor(avail / 40));
+      const extra = Math.max(0, avail - n * 40);
+      pt = 24 + Math.floor(extra / 2); pb = 24 + extra - Math.floor(extra / 2);
+    } else {
+      const avail = ph - fixed - 24;
+      n = Math.max(3, Math.floor(avail / 40));
+      pt = 24 + Math.max(0, avail - n * 40); pb = 0;
+    }
+    app.style.setProperty('--n', n);
+    app.style.setProperty('--pt', pt + 'px');
+    app.style.setProperty('--pb', pb + 'px');
+    const changed = n !== N;
+    N = n;
+    return changed;
+  }
+
+  /* ---------- 左のページ ---------- */
+  function renderL() {
+    const all = M.data.all();
+    const gs = M.data.view(S.tab, S.group, S.q);
+    const shown = gs.reduce((a, g) => a + g.people.length, 0);
+    cnt.textContent = (S.q || S.tab !== 'all') ? shown : all.length;
+    cntu.textContent = S.q ? '人 見つかりました' : (S.tab !== 'all' ? '人' : '');
+    lbl.textContent = S.q ? 'さがした結果' : '名刺';
+    tabsEl.innerHTML = M.views.tabs(S, all.filter(p => p.contact !== 'done').length);
+    grp.innerHTML = M.views.groups(S);
+    let html = M.views.list(S, gs, all.length);
+    if (S.tab === 'todo' && S.mode === 'single' && shown) html = `<button class="row go" data-act="contacts"><span class="v2">まとめて連絡先に入れる</span><span class="ar">›</span></button>` + html;
+    list.innerHTML = html;
+    kx.innerHTML = M.views.kana(S, new Set(gs.map(g => g.head)));
+    kx.hidden = !kx.innerHTML;
+    clr.hidden = !S.q;
+    cam.href = M.data.settings.reader || M.READER;
+    ntab.innerHTML = M.views.ntab(S);
+    markKana();
+    return gs;
+  }
+
+  /* ---------- 右のページ ---------- */
+  function renderR() {
+    const p = S.sel && M.data.byId(S.sel);
+    const reader = M.data.settings.reader || M.READER;
+    let html;
+    if (S.right === 'edit' && p) html = M.views.edit(S, p, N);
+    else if (S.right === 'import') html = S.imp.stage === 'plan' ? M.views.importPlan(S, N) : M.views.importAsk(S, N);
+    else if (S.right === 'contacts') html = M.views.contacts(S, todoList(), N);
+    else if (S.right === 'settings') html = M.views.settings(S, '…', N);
+    else if (!M.data.all().length) html = M.views.start(S, reader, N);
+    else if (p) html = M.views.detail(S, p, N);
+    else html = `<div class="hd"><div class="top"><span class="lb">名刺</span></div></div><div class="r0"><span class="mu">左の一覧から選ぶ</span></div><div class="rows"></div>`;
+    pgR.innerHTML = html;
+    pgR.querySelectorAll('img[data-img]').forEach(async im => {
+      const src = await M.data.img(im.dataset.img, S.backSide);
+      if (src && im.isConnected) im.src = src;
+    });
+    if (S.right === 'settings') fillInfo();
+    if (S.right === 'import' && S.imp.stage === 'ask') bindPasteBox();
+    ntab.innerHTML = M.views.ntab(S);
+  }
+
+  async function fillInfo() {
+    const all = M.data.all();
+    const bytes = await M.store.size();
+    const el = pgR.querySelector('.r0 span');
+    if (el) el.textContent = `${all.length} 人 ・ 名刺の絵 ${all.filter(p => p.img).length} 枚${bytes ? ` ・ ${(bytes / 1048576).toFixed(1)} MB` : ''}`;
+  }
+
+  function render() {
+    const gs = renderL();
+    // 開いた画面では、選んでいない・見えない人を選んでいるときは一覧の最初の人を出す
+    if (S.mode === 'spread' && S.right === 'detail') {
+      const ids = gs.flatMap(g => g.people.map(p => p.id));
+      if (!S.sel || !ids.includes(S.sel)) {
+        S.sel = ids[0] || null;
+        S.backSide = false;
+        list.querySelectorAll('.it').forEach(b => b.classList.toggle('on', b.dataset.id === S.sel));
+      }
+    }
+    renderR();
+  }
+
+  function side(s) {
+    S.side = s;
+    app.classList.toggle('side-R', s === 'R');
+    app.classList.toggle('side-L', s === 'L');
+    ntab.innerHTML = M.views.ntab(S);
+  }
+  const openRight = (right) => { S.right = right; if (S.mode === 'single') side('R'); renderR(); };
+
+  /* ---------- 五十音の目次 ---------- */
+  function markKana() {
+    if (kx.hidden) return;
+    let g = null;
+    for (const el of list.querySelectorAll('.it[data-g]')) { if (el.offsetTop + 20 >= list.scrollTop) { g = el.dataset.g; break; } }
+    kx.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === g));
+  }
+  function jumpKana(k) {
+    const order = M.KANA.indexOf(k);
+    const el = [...list.querySelectorAll('.it[data-g]')].find(x => M.KANA.indexOf(x.dataset.g) >= order || x.dataset.g === '他');
+    if (el) list.scrollTop = el.offsetTop;
+    markKana();
+    if (el && el.offsetTop > list.scrollTop + 1) kx.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === el.dataset.g));
+  }
+
+  /* ---------- 取り込む ---------- */
+  function takeText(text) {
+    const r = M.data.parse(text);
+    if (r.err) { S.imp = { stage: 'ask', err: r.err }; renderR(); return; }
+    S.imp = { stage: 'plan', plan: M.data.plan(r) };
+    renderR();
+  }
+  function bindPasteBox() {
+    const box = $('#pbox');
+    if (!box) return;
+    box.addEventListener('paste', e => {
+      e.preventDefault();
+      const t = e.clipboardData && e.clipboardData.getData('text/plain');
+      box.blur();
+      takeText(t || '');
+    });
+    box.addEventListener('beforeinput', e => { if (e.inputType !== 'insertFromPaste') e.preventDefault(); });
+    const f = $('#impfile');
+    f.addEventListener('change', async () => { if (f.files[0]) takeText(await f.files[0].text()); });
+  }
+  async function doImport() {
+    const pl = S.imp.plan;
+    const batch = await M.data.apply(pl);
+    const first = M.data.all().find(p => p.batch === batch);
+    S.tab = 'recent'; S.group = 'kana'; S.q = ''; qIn.value = '';
+    S.sel = first ? first.id : null; S.right = 'detail'; S.imp = { stage: 'ask' }; S.backSide = false;
+    if (S.mode === 'single') side('L');
+    list.scrollTop = 0;
+    render();
+    M.toast(`${pl.items.length} 枚を取り込みました(新しい人 ${pl.fresh.length}・登録ずみ ${pl.known.length})`, 3600);
+  }
+
+  /* ---------- 直す ---------- */
+  function saveEdit() {
+    const p = M.data.byId(S.sel);
+    if (!p) return;
+    const v = {};
+    pgR.querySelectorAll('[data-f]').forEach(i => { v[i.dataset.f] = i.value.trim(); });
+    const met = (p.met || []).slice();
+    const last = met.length ? met[met.length - 1] : null;
+    if (v.metdate || v.metplace) {
+      if (last) met[met.length - 1] = { date: v.metdate, place: v.metplace }; else met.push({ date: v.metdate, place: v.metplace });
+    } else if (last) met.pop();
+    delete v.metdate; delete v.metplace;
+    v.met = met;
+    if (!v.name && !v.company) { M.toast('名前か会社を入れてください'); return; }
+    M.data.update(p.id, v);
+    S.right = 'detail';
+    render();
+    M.toast('保存しました');
+  }
+
+  /* ---------- 連絡先 ---------- */
+  async function giveContacts(people) {
+    if (!people.length) return;
+    const r = await M.vcard.give(people);
+    if (r === 'cancel') return;
+    M.data.setContact(people.map(p => p.id), 'done');
+    render();
+    M.toast(r === 'shared' ? `${people.length} 人を連絡先へ渡しました` : 'ファイルを保存しました。開いて「連絡先に追加」を押してください', 3600);
+  }
+
+  /* ---------- 設定 ---------- */
+  async function backup() {
+    const data = await M.store.dump();
+    const text = JSON.stringify({ app: 'meishi-backup', v: 1, at: M.now(), data });
+    const r = await M.giveFile(`名刺のバックアップ-${M.today()}.json`, text, 'application/json');
+    if (r !== 'cancel') M.toast('バックアップを書き出しました');
+  }
+  async function restoreFrom(file) {
+    let o;
+    try { o = JSON.parse(await file.text()); } catch (e) { o = null; }
+    if (!o || o.app !== 'meishi-backup' || !o.data) { M.toast('名刺のバックアップではありません'); return; }
+    await M.store.restore(o.data);
+    await M.data.reload();
+    S.sel = null; S.right = 'detail'; S.tab = 'all';
+    render();
+    M.toast(`読み込みました(${M.data.all().length} 人)`);
+  }
+
+  /* ---------- 押したとき ---------- */
+  async function onClick(e) {
+    const el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    const act = el.dataset.act, v = el.dataset.v;
+    if (act !== 'del') S.delArm = false;
+    if (act !== 'wipe') S.wipeArm = false;
+    switch (act) {
+      case 'pick': {
+        S.sel = el.dataset.id; S.right = 'detail'; S.backSide = false;
+        list.querySelectorAll('.it').forEach(b => b.classList.toggle('on', b.dataset.id === S.sel));
+        if (S.mode === 'single') side('R');
+        renderR();
+        break;
+      }
+      case 'tab': S.tab = v; S.sel = null; S.right = (v === 'todo' && S.mode === 'spread') ? 'contacts' : 'detail'; list.scrollTop = 0; render(); break;
+      case 'grp': S.group = v; list.scrollTop = 0; render(); break;
+      case 'g-kana': case 'g-met': case 'g-co':
+        S.group = act.slice(2); if (S.right === 'settings') S.right = 'detail'; side('L'); list.scrollTop = 0; render(); break;
+      case 'kana': jumpKana(v); break;
+      case 'clr': S.q = ''; qIn.value = ''; render(); break;
+      case 'import': S.imp = { stage: 'ask' }; openRight('import'); break;
+      case 'contacts': openRight('contacts'); break;
+      case 'settings': openRight('settings'); break;
+      case 'close': S.right = 'detail'; if (S.mode === 'single') side('L'); render(); break;
+      case 'back': if (S.right !== 'detail') S.right = 'detail'; side('L'); break;
+      case 'edit': S.right = 'edit'; renderR(); break;
+      case 'cancel': S.right = 'detail'; renderR(); break;
+      case 'save': saveEdit(); break;
+      case 'del':
+        if (!S.delArm) { S.delArm = true; renderR(); break; }
+        S.delArm = false; M.data.remove(S.sel); S.sel = null; S.right = 'detail';
+        if (S.mode === 'single') side('L');
+        render(); M.toast('消しました'); break;
+      case 'side': S.backSide = v === 'b'; renderR(); break;
+      case 'zoom': {
+        const im = pgR.querySelector('img.pic');
+        if (!im || !im.src) break;
+        const z = document.createElement('div');
+        z.className = 'big-card';
+        z.innerHTML = `<img alt="" src="${im.src}"><span class="lb">押すと閉じる</span>`;
+        z.addEventListener('click', () => z.remove());
+        pgR.appendChild(z);
+        break;
+      }
+      case 'vcf': { const p = M.data.byId(S.sel); if (p) giveContacts([p]); break; }
+      case 'vcfall': giveContacts(todoList()); break;
+      case 'vcfopen': M.vcard.open(todoList()); break;
+      case 'vcfdone': {
+        const ids = todoList().map(p => p.id);
+        M.data.setContact(ids, 'done'); render(); M.toast(`${ids.length} 人を「登録済み」にしました`); break;
+      }
+      case 'paste':
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error('no');
+          takeText(await navigator.clipboard.readText());
+        } catch (err) {
+          S.imp = { stage: 'ask', err: '貼り付けできませんでした。下の「ここを長押し」から貼り付けてください' };
+          renderR();
+        }
+        break;
+      case 'pickfile': { const f = $('#impfile'); if (f) f.click(); break; }
+      case 'doimport': doImport(); break;
+      case 'backup': backup(); break;
+      case 'restore': {
+        const f = $('#bkfile');
+        f.onchange = () => { if (f.files[0]) restoreFrom(f.files[0]); };
+        f.click();
+        break;
+      }
+      case 'sample':
+        await M.data.addSample(); S.right = 'detail'; S.sel = null; S.tab = 'all';
+        if (S.mode === 'single') side('L');
+        render(); M.toast('見本の名刺を 9 枚入れました(架空の人です)'); break;
+      case 'unsample': M.data.removeSample(); S.sel = null; render(); M.toast('見本の名刺を消しました'); break;
+      case 'wipe':
+        if (!S.wipeArm) { S.wipeArm = true; renderR(); break; }
+        S.wipeArm = false; await M.store.restore({}); await M.data.reload(); S.sel = null; S.right = 'detail'; S.tab = 'all';
+        if (S.mode === 'single') side('L');
+        render(); M.toast('全部消しました'); break;
+    }
+  }
+
+  /* ---------- 閉じた画面: 右へはらうと一覧へ戻る ---------- */
+  function bindSwipe() {
+    let sx = 0, sy = 0, on = false;
+    pgR.addEventListener('pointerdown', e => { if (S.mode !== 'single' || e.target.closest('input,textarea,[contenteditable]')) return; sx = e.clientX; sy = e.clientY; on = true; });
+    pgR.addEventListener('pointerup', e => {
+      if (!on) return;
+      on = false;
+      if (e.clientX - sx > 70 && Math.abs(e.clientY - sy) < 50) { if (S.right === 'edit') S.right = 'detail'; side('L'); }
+    });
+    pgR.addEventListener('pointercancel', () => { on = false; });
+  }
+
+  async function boot() {
+    app = $('#app'); pgL = $('.pg.L'); pgR = $('.pg.R'); ntab = $('.ntab');
+    pgL.innerHTML = M.views.left();
+    list = $('#list'); kx = $('#kx'); cnt = $('#cnt'); cntu = $('#cntu'); lbl = $('#lbl');
+    tabsEl = $('#tabs'); grp = $('#grp'); qIn = $('#q'); clr = pgL.querySelector('.clr'); cam = $('#cam');
+    await M.store.init();
+    await M.data.load();
+    document.addEventListener('click', onClick);
+    qIn.addEventListener('input', () => { S.q = qIn.value; if (S.right !== 'detail' && S.mode === 'spread' && S.right !== 'edit') S.right = 'detail'; render(); });
+    qIn.addEventListener('keydown', e => { if (e.key === 'Enter') qIn.blur(); });
+    qIn.closest('form') && qIn.closest('form').addEventListener('submit', e => e.preventDefault());
+    list.addEventListener('scroll', () => requestAnimationFrame(markKana), { passive: true });
+    pgR.addEventListener('change', e => {
+      if (e.target.id === 'reader') {
+        const u = e.target.value.trim();
+        if (/^https:\/\//.test(u)) { M.data.settings.reader = u; M.data.saveSettings(); cam.href = u; M.toast('読み取りページを変えました'); } else M.toast('https:// で始まる URL を入れてください');
+      }
+    });
+    bindSwipe();
+    layout();
+    render();
+    let rt;
+    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const m = S.mode; if (layout() || m !== S.mode) render(); }, 120); });
+    if (document.fonts) document.fonts.ready.then(markKana);
+    keepFresh();
+    window.__meishiReady = true;
+  }
+
+  /* ---------- 新しい版に切りかえる(手帳アプリと同じ仕組み) ---------- */
+  function keepFresh() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    const sw = navigator.serviceWorker;
+    const had = !!sw.controller;
+    let reg = null, checked = 0, want = false, timer = 0;
+    sw.register('sw.js').then(r => { reg = r; checked = Date.now(); }).catch(() => {});
+    const check = () => { if (reg && Date.now() - checked > 10000) { checked = Date.now(); reg.update().catch(() => {}); } };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { check(); tryReload(); } });
+    function tryReload() {
+      if (!want) return;
+      clearTimeout(timer);
+      const busy = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+      if (document.hidden || busy || S.right === 'edit' || (S.right === 'import' && S.imp.stage === 'plan')) { timer = setTimeout(tryReload, 1500); return; }
+      want = false;
+      sessionStorage.setItem('meishi-updated', M.VERSION);
+      M.store.flushAll().then(() => location.reload(), () => location.reload());
+    }
+    sw.addEventListener('controllerchange', () => { if (had) { want = true; tryReload(); } });
+    const old = sessionStorage.getItem('meishi-updated');
+    if (old) {
+      sessionStorage.removeItem('meishi-updated');
+      if (old !== M.VERSION) M.toast(`新しい版(${M.VERSION})にしました`, 3000);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+})();
