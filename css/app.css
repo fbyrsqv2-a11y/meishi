@@ -7,7 +7,11 @@
   --mono: 'Barlow Condensed', 'IBM Plex Sans JP', sans-serif;
   --jp: 'IBM Plex Sans JP', sans-serif;
   --pt: 24px; --pb: 24px; --n: 9; --in: 28px; --lx: 60px;
+  --hl: 1px; --wy: 3px;
 }
+/* 罫線の細さ(.5px の枠線と同じに見えるように、画面の細かさで変える) */
+@media (min-resolution: 2dppx) { :root { --hl: .5px; } }
+@media (min-resolution: 3dppx) { :root { --hl: .34px; } }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--paper); }
 body {
@@ -170,6 +174,29 @@ a.fv { color: inherit; text-decoration: none; }
 .err { color: var(--red); white-space: normal; line-height: 1.55; }
 .stepn { width: 18px; flex-shrink: 0; font-family: var(--mono); font-size: 14px; color: var(--g1); }
 .okm { margin-left: auto; flex-shrink: 0; }
+.set .fl { width: 70px; }
+
+/* ---------- 長い文字の行(住所・メール・URL・設定) ----------
+   幅で折り返して下の行へ続ける。1行の高さは 40 のまま、線は 40 ごとの罫線で描く(高さは 40 の倍数) */
+.row.wr {
+  height: auto; min-height: 40px; padding-top: 0; border-bottom: 0; white-space: normal;
+  overflow: hidden; /* 字を 3px 下げた分で、下へ動かせる長さがのびないように */
+  background: linear-gradient(to top, var(--rule) var(--hl), transparent var(--hl)) 0 0 / 100% 40px;
+}
+.row.wr > * { position: relative; top: var(--wy); }
+.row.wr > :not(.lk) { line-height: 40px; }
+.row.wr .fv, .row.wr .v2 { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-break: strict; }
+.row.e.wr { padding-top: 0; align-items: flex-start; }
+.row.e.wr .fl { align-self: flex-start; }
+textarea.ed.wr {
+  display: block; height: 40px; line-height: 40px; resize: none; overflow: hidden; border-bottom: 0; top: 0; padding-top: var(--wy);
+  white-space: pre-wrap; overflow-wrap: anywhere; line-break: strict; -webkit-appearance: none; appearance: none;
+}
+textarea.ed.wr:focus { background: linear-gradient(to top, var(--ink) 1px, transparent 1px) 0 0 / 100% 40px; }
+
+/* 閉じた画面の下のボタン: 幅が足りないので、ボタンごとの幅を文字に合わせる */
+.single .R .bb { gap: 8px; }
+.single .R .ab { flex: 1 1 auto; gap: 6px; font-size: 11px; }
 
 /* お知らせ */
 .toast {

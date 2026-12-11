@@ -6,6 +6,8 @@ M.views = (function () {
   const blank = k => Array.from({ length: Math.max(0, k) }, () => '<div class="row blank" aria-hidden="true"></div>').join('');
   const fv = (v, num) => v ? `<span class="fv${num ? ' bc' : ''}">${e(v)}</span>` : '<span class="fv none">なし</span>';
   const ab = (icon, text, attrs, black) => `<${attrs.startsWith('href') ? 'a class="ab btn"' : 'button class="ab"'} ${attrs}><span class="ci${black ? ' k' : ''}">${icon}</span>${text}</${attrs.startsWith('href') ? 'a' : 'button'}>`;
+  // 長い文字を書く欄: 幅で折り返して下の行へ続ける(高さは app.js が 40 ずつ合わせる。改行は入れない)
+  const area = (f, ph, v, attrs = '') => `<textarea class="ed wr" data-f="${f}" rows="1" placeholder="${ph}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"${attrs}>${e(v)}</textarea>`;
   const back = S => S.mode === 'single' ? `<button class="end0 tx" data-act="back" style="padding:6px 10px 6px 0; margin:-6px 0; display:flex; align-items:center; gap:2px">${I.back}名刺</button>` : '';
 
   // ---------- 左のページ ----------
@@ -70,10 +72,11 @@ M.views = (function () {
     const sub = [p.dept, p.title].filter(Boolean).map(e).join(' ・ ');
     const tel = M.digits(p.tel || p.mobile);
     const fields = [['電話', p.tel, 1, 'tel'], ['携帯', p.mobile, 1, 'tel'], ['FAX', p.fax, 1], ['メール', p.email, 0, 'mailto'], ['住所', [p.zip && '〒' + p.zip, p.addr].filter(Boolean).join(' '), 0], ['URL', p.url, 0]];
+    // 電話番号のほかは、長いと次の行へ続ける(wr)
     const rows = fields.map(([l, v, num, link]) => {
       if (v && link === 'tel') return row(l, `<a class="fv bc" href="tel:${M.digits(v)}">${e(v)}</a>`);
-      if (v && link === 'mailto') return row(l, `<a class="fv" href="mailto:${e(v)}">${e(v)}</a>`);
-      return row(l, fv(v, num));
+      if (v && link === 'mailto') return row(l, `<a class="fv" href="mailto:${e(v)}">${e(v)}</a>`, 'wr');
+      return row(l, fv(v, num), num ? '' : 'wr');
     }).join('');
     return `<div class="hd">
   <div class="top">${back(S)}${status(p)}<button class="end" data-act="edit">編集</button></div>
@@ -106,9 +109,10 @@ M.views = (function () {
     const rows = [
       r('部署', inp('dept', '部署')), r('役職', inp('title', '役職')),
       r('電話', inp('tel', '電話', 1, 'tel')), r('携帯', inp('mobile', '携帯', 1, 'tel')), r('FAX', inp('fax', 'FAX', 1, 'tel')),
-      r('メール', inp('email', 'メール', 0, 'email')), r('〒', inp('zip', '郵便番号', 1)), r('住所', inp('addr', '住所')), r('URL', inp('url', 'URL', 0, 'url')),
+      row('メール', area('email', 'メール', p.email || '', ' inputmode="email"'), 'e wr'), r('〒', inp('zip', '郵便番号', 1)),
+      row('住所', area('addr', '住所', p.addr || ''), 'e wr'), row('URL', area('url', 'URL', p.url || '', ' inputmode="url"'), 'e wr'),
       r('会った日', `<input class="ed bc" data-f="metdate" type="date" value="${e(m.date)}" style="flex:0 0 120px"><input class="ed" data-f="metplace" value="${e(m.place)}" placeholder="どこで">`),
-      r('メモ', inp('note', '会ったときのこと'))
+      row('メモ', area('note', '会ったときのこと', p.note || ''), 'e wr')
     ].join('');
     return `<div class="hd">
   <div class="top"><span class="st">押して直す</span><button class="end" data-act="cancel">やめる</button></div>
@@ -119,7 +123,7 @@ M.views = (function () {
 <div class="bb">
   ${ab(I.save, '保存する', 'data-act="save"', 1)}
   ${ab(I.x, 'やめる', 'data-act="cancel"')}
-  ${ab(I.trash, S.delArm ? '<span class="red">もう一度押すと消えます</span>' : 'この人を消す', 'data-act="del"')}
+  ${ab(I.trash, S.delArm ? '<span class="red">もう一度押す</span>' : 'この人を消す', 'data-act="del"')}
 </div>`;
   }
 
@@ -201,13 +205,14 @@ M.views = (function () {
 
   function settings(S, info, n) {
     const st = M.data.settings;
+    // 見出しの欄を広くとり(.set)、説明が長いときは次の行へ続ける(wr)
     const out = [
-      row('読み取り', `<input class="ed" id="reader" type="url" value="${e(st.reader)}" placeholder="https://claude.ai/artifact/…" autocomplete="off" spellcheck="false" style="font-size:11.5px">`),
-      row('', '<span class="v2 mu">右下の黒い丸で開くページ</span>'),
-      row('バックアップ', '<span class="v2">名刺と絵をファイルに</span><button class="lk" data-act="backup">書き出す</button><button class="lk" data-act="restore">読み込む</button>'),
-      row('見本', '<span class="v2">架空の名刺 9 枚で試す</span><button class="lk" data-act="sample">入れる</button><button class="lk" data-act="unsample">消す</button>'),
-      row('全部消す', `<span class="v2 mu">${S.wipeArm ? '' : '先にバックアップを'}</span><button class="lk${S.wipeArm ? ' red' : ''}" data-act="wipe">${S.wipeArm ? 'もう一度押すと全部消えます' : '消す'}</button>`),
-      row('保存先', '<span class="v2">この iPhone の中だけ</span>'),
+      row('読み取り', area('reader', 'https://claude.ai/artifact/…', st.reader, ' id="reader" inputmode="url" style="font-size:11px"'), 'e wr'),
+      row('', '<span class="v2 mu">右下の黒い丸で開くページ</span>', 'wr'),
+      row('バックアップ', '<span class="v2">名刺と絵をファイルに</span><button class="lk" data-act="backup">書き出す</button><button class="lk" data-act="restore">読み込む</button>', 'wr'),
+      row('見本', '<span class="v2">架空の名刺 9 枚で試す</span><button class="lk" data-act="sample">入れる</button><button class="lk" data-act="unsample">消す</button>', 'wr'),
+      row('全部消す', `<span class="v2 mu">${S.wipeArm ? '' : '先にバックアップを'}</span><button class="lk${S.wipeArm ? ' red' : ''}" data-act="wipe">${S.wipeArm ? 'もう一度押すと全部消えます' : '消す'}</button>`, 'wr'),
+      row('保存先', '<span class="v2">この iPhone の中だけ</span>', 'wr'),
       row('この版', `<span class="fv bc">${M.VERSION}</span>`)
     ];
     return `<div class="hd">
@@ -215,7 +220,7 @@ M.views = (function () {
   <div class="who"><div class="kn"> </div><div class="nmb">設定</div></div>
 </div>
 <div class="r0"><span>${info}</span></div>
-<div class="rows">${out.join('')}${blank(n - out.length)}</div>
+<div class="rows set">${out.join('')}${blank(n - out.length)}</div>
 <div class="bb">
   ${ab(I.x, '閉じる', 'data-act="close"')}
   <input type="file" id="bkfile" accept=".json,application/json" hidden>

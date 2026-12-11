@@ -82,6 +82,24 @@
     if (S.right === 'settings') fillInfo();
     if (S.right === 'import' && S.imp.stage === 'ask') bindPasteBox();
     ntab.innerHTML = M.views.ntab(S);
+    fitRows();
+  }
+
+  /* ---------- 長い文字の行(wr) ----------
+     住所などは幅で折り返して下の行へ続ける。行は 40 ずつなので、書く欄も 40 ずつ伸ばし、
+     ふえた分だけ下の空き行を減らす(へったら足す)。線の高さは左のページとそろったまま */
+  function grow(ta) {
+    ta.style.height = '40px';
+    ta.style.height = Math.max(1, Math.round(ta.scrollHeight / 40)) * 40 + 'px';
+  }
+  function fitRows() {
+    const box = pgR.querySelector('.rows');
+    if (!box || !box.querySelector('.wr')) return;
+    box.querySelectorAll('textarea.wr').forEach(grow);
+    const want = N * 40;
+    let h = [...box.children].reduce((a, c) => a + c.offsetHeight, 0);
+    for (let b = box.querySelectorAll(':scope > .row.blank'), i = b.length - 1; h > want && i >= 0; i--, h -= 40) b[i].remove();
+    for (; h + 40 <= want; h += 40) box.insertAdjacentHTML('beforeend', '<div class="row blank" aria-hidden="true"></div>');
   }
 
   async function fillInfo() {
@@ -238,7 +256,8 @@
       case 'cancel': S.right = 'detail'; renderR(); break;
       case 'save': saveEdit(); break;
       case 'del':
-        if (!S.delArm) { S.delArm = true; renderR(); break; }
+        // 1回目はボタンの字だけ変える(画面を描き直すと、書きかけの内容が消える)
+        if (!S.delArm) { S.delArm = true; el.innerHTML = el.querySelector('.ci').outerHTML + '<span class="red">もう一度押す</span>'; M.toast('もう一度押すと、この人が消えます'); break; }
         S.delArm = false; M.data.remove(S.sel); S.sel = null; S.right = 'detail';
         if (S.mode === 'single') side('L');
         render(); M.toast('消しました'); break;
@@ -315,6 +334,16 @@
     qIn.addEventListener('keydown', e => { if (e.key === 'Enter') qIn.blur(); });
     qIn.closest('form') && qIn.closest('form').addEventListener('submit', e => e.preventDefault());
     list.addEventListener('scroll', () => requestAnimationFrame(markKana), { passive: true });
+    // 折り返す欄: 改行は入れない(Enter で閉じる・貼り付けた改行は空白に)
+    pgR.addEventListener('input', e => {
+      const ta = e.target;
+      if (!ta.matches('textarea.wr')) return;
+      if (/[\r\n]/.test(ta.value)) { const at = ta.selectionStart; ta.value = ta.value.replace(/\r?\n|\r/g, ' '); ta.setSelectionRange(at, at); }
+      fitRows();
+    });
+    pgR.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.matches('textarea.wr') && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); e.target.blur(); }
+    });
     pgR.addEventListener('change', e => {
       if (e.target.id === 'reader') {
         const u = e.target.value.trim();
@@ -326,7 +355,7 @@
     render();
     let rt;
     addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const m = S.mode; if (layout() || m !== S.mode) render(); }, 120); });
-    if (document.fonts) document.fonts.ready.then(markKana);
+    if (document.fonts) document.fonts.ready.then(() => { markKana(); fitRows(); }); // 字の形が決まると折り返しが変わる
     keepFresh();
     window.__meishiReady = true;
   }
