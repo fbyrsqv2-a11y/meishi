@@ -21,8 +21,8 @@ M.views = (function () {
 <div class="rows" id="list"></div>
 <div class="bb">
   <label class="q">${I.search}<input id="q" type="search" placeholder="名前・会社・電話番号" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="さがす"><button class="clr" data-act="clr" hidden aria-label="消す">${I.x}</button></label>
-  <button class="tx" data-act="import">取り込む</button>
-  <a class="ci k btn" id="cam" href="#" target="_blank" rel="noopener" aria-label="撮る(読み取りページを開く)">${I.cam}</a>
+  <button class="ab imp" data-act="import"><span class="ci">${I.import}</span>取り込む</button>
+  <a class="ab btn cam" id="cam" href="#" target="_blank" rel="noopener" aria-label="撮る(読み取りページを開く)"><span class="ci k">${I.cam}</span><span class="cl">撮る</span></a>
 </div>
 <nav class="kx" id="kx" aria-label="五十音で飛ぶ"></nav>`;
   }
@@ -38,7 +38,7 @@ M.views = (function () {
   }
 
   function list(S, gs, total) {
-    if (!total) return `<div class="empty">まだ名刺がありません。<br>右下の黒い丸から読み取りページを開いて名刺を撮り、<br>「取り込む」で入れます。</div>`;
+    if (!total) return `<div class="empty">まだ名刺がありません。<br>${S.mode === 'single' ? '下の「撮る」' : '右下の黒い丸'}から読み取りページを開いて名刺を撮り、<br>「取り込む」で入れます。</div>`;
     const n = gs.reduce((a, g) => a + g.people.length, 0);
     if (!n) {
       if (S.q) return `<div class="empty">「${e(S.q)}」は見つかりませんでした</div>`;
@@ -208,7 +208,7 @@ M.views = (function () {
     // 見出しの欄を広くとり(.set)、説明が長いときは次の行へ続ける(wr)
     const out = [
       row('読み取り', area('reader', 'https://claude.ai/artifact/…', st.reader, ' id="reader" inputmode="url" style="font-size:11px"'), 'e wr'),
-      row('', '<span class="v2 mu">右下の黒い丸で開くページ</span>', 'wr'),
+      row('', `<span class="v2 mu">${S.mode === 'single' ? '一覧の下の「撮る」' : '一覧の右下の黒い丸'}で開くページ</span>`, 'wr'),
       row('バックアップ', '<span class="v2">名刺と絵をファイルに</span><button class="lk" data-act="backup">書き出す</button><button class="lk" data-act="restore">読み込む</button>', 'wr'),
       row('見本', '<span class="v2">架空の名刺 9 枚で試す</span><button class="lk" data-act="sample">入れる</button><button class="lk" data-act="unsample">消す</button>', 'wr'),
       row('全部消す', `<span class="v2 mu">${S.wipeArm ? '' : '先にバックアップを'}</span><button class="lk${S.wipeArm ? ' red' : ''}" data-act="wipe">${S.wipeArm ? 'もう一度押すと全部消えます' : '消す'}</button>`, 'wr'),
@@ -229,7 +229,7 @@ M.views = (function () {
 
   function start(S, reader, n) {
     const out = [
-      row('<span class="stepn">1</span>', '<span class="v2">右下の黒い丸で読み取りページを開く</span>'),
+      row('<span class="stepn">1</span>', '<span class="v2">「撮る」で読み取りページを開く</span>'),
       row('<span class="stepn">2</span>', '<span class="v2">名刺を並べて撮る → 直す →「渡す」</span>'),
       row('<span class="stepn">3</span>', '<span class="v2">ここで「取り込む」→「ペースト」</span>'),
       row('<span class="stepn">4</span>', '<span class="v2">「連絡先に未登録」から連絡先へ</span>'),

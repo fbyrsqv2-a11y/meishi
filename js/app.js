@@ -19,6 +19,9 @@
     const mode = ((w >= 760 && w > h) || w >= 1000) ? 'spread' : 'single';
     if (mode !== S.mode) { S.mode = mode; S.side = 'L'; }
     app.className = `${S.mode} side-${S.side}`;
+    // 閉じた画面では、さがす欄を見出しの1行目へ移し、下のバーは「取り込む」「撮る」の2つにする。開いた画面では下のバーへ戻す
+    const q = qIn.closest('.q'), home = pgL.querySelector(S.mode === 'single' ? '.hd .top' : '.bb');
+    if (q.parentElement !== home) home.prepend(q);
     const ph = pgL.clientHeight;
     const fixed = 88 + 40 + 64;
     let n, pt, pb;

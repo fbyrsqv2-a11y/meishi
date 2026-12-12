@@ -109,6 +109,15 @@ input::placeholder, textarea::placeholder { color: var(--g2); opacity: 1; }
 .q input::-webkit-search-cancel-button, .q input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
 .q .clr { width: 28px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--g1); }
 .tx { font-size: 12px; white-space: nowrap; padding: 12px 2px; }
+/* 左のページの下のバー
+   開いた画面 = さがす・「取り込む」(字だけ)・黒い丸(撮る)
+   閉じた画面 = 「取り込む」(白い丸)と「撮る」(黒い丸)。さがす欄は見出しの1行目へ移す(app.js の layout) */
+.spread .L .bb .imp { flex: 0 0 auto; font-size: 12px; padding: 12px 2px; }
+.spread .L .bb .imp .ci, .spread .L .bb .cam .cl { display: none; }
+.spread .L .bb .cam { flex: 0 0 auto; }
+.single .L .hd .top .lb, .single .L .hd .top .end { display: none; }
+.single .L .hd .top .q { height: 32px; margin-top: -14px; border-bottom: .5px solid var(--g2); }
+.single .L .hd .top .q input, .single .L .hd .top .q .clr { height: 32px; }
 
 /* 丸いボタン */
 .ci { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--ink); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
