@@ -356,8 +356,15 @@
     bindSwipe();
     layout();
     render();
+    // 画面の大きさが変わったら行の数を決め直す。
+    // iPhone では、起動中や裏にいる間に大きさが変わっても resize が来ないことがある(高さ 0 のときの「3行」のまま残る)。
+    // そこで、ページの枠そのものの大きさの変化(ResizeObserver)と、前に戻ったときにも決め直す
     let rt;
-    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const m = S.mode; if (layout() || m !== S.mode) render(); }, 120); });
+    const relayout = () => { clearTimeout(rt); rt = setTimeout(() => { const m = S.mode; if (layout() || m !== S.mode) render(); }, 120); };
+    addEventListener('resize', relayout);
+    addEventListener('pageshow', relayout);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) relayout(); });
+    if (window.ResizeObserver) new ResizeObserver(relayout).observe(app.querySelector('.stage'));
     if (document.fonts) document.fonts.ready.then(() => { markKana(); fitRows(); }); // 字の形が決まると折り返しが変わる
     keepFresh();
     window.__meishiReady = true;

@@ -1,5 +1,5 @@
 /* オフラインでも開けるようにする。ファイルを直したら CACHE の番号を上げる */
-const CACHE = 'meishi-v4';
+const CACHE = 'meishi-v5';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/util.js', 'js/store.js', 'js/sample.js', 'js/data.js', 'js/vcard.js', 'js/views.js', 'js/app.js',
