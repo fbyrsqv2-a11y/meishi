@@ -246,6 +246,7 @@
       }
       case 'tab': S.tab = v; S.sel = null; S.right = (v === 'todo' && S.mode === 'spread') ? 'contacts' : 'detail'; list.scrollTop = 0; render(); break;
       case 'grp': S.group = v; list.scrollTop = 0; render(); break;
+      case 'knob': { const o = ['kana', 'met', 'co']; S.group = o[(o.indexOf(S.group) + 1) % o.length]; list.scrollTop = 0; render(); break; }
       case 'g-kana': case 'g-met': case 'g-co':
         S.group = act.slice(2); if (S.right === 'settings') S.right = 'detail'; side('L'); list.scrollTop = 0; render(); break;
       case 'kana': jumpKana(v); break;

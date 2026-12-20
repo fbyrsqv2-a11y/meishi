@@ -24,21 +24,25 @@ M.views = (function () {
   <button class="ab imp" data-act="import"><span class="ci">${I.import}</span>取り込む</button>
   <a class="ab btn cam" id="cam" href="#" target="_blank" rel="noopener" aria-label="撮る(読み取りページを開く)"><span class="ci k">${I.cam}</span><span class="cl">撮る</span></a>
 </div>
-<nav class="kx" id="kx" aria-label="五十音で飛ぶ"></nav>`;
+<nav class="kx" id="kx" aria-label="五十音で飛ぶ"></nav>
+<div class="vt" aria-hidden="true"><span class="s">撮って渡して取り込む</span><span class="t"><span>名刺</span></span></div>`;
   }
 
   function tabs(S, todo) {
     const t = (k, l) => `<button class="tb${S.tab === k ? ' on' : ''}" role="tab" aria-selected="${S.tab === k}" data-act="tab" data-v="${k}">${l}</button>`;
     return t('all', 'すべて') + t('recent', S.mode === 'single' ? '最近' : '最近の取り込み') + t('todo', `連絡先に未登録${todo ? ` <span class="bc">${todo}</span>` : ''}`);
   }
+  // 並び: 黒いつまみ(押すと次の並び)と字。点の向きで今の並びがわかる
+  const GROUPS = [['kana', '五十音', -55], ['met', '会った日', 0], ['co', '会社', 55]];
   function groups(S) {
-    if (S.mode === 'single') return '';
-    const g = (k, l) => `<button class="${S.group === k ? 'on' : ''}" data-act="grp" data-v="${k}" aria-pressed="${S.group === k}">${l}</button>`;
-    return g('kana', '五十音') + '<span class="lb" aria-hidden="true">・</span>' + g('met', '会った日') + '<span class="lb" aria-hidden="true">・</span>' + g('co', '会社');
+    const now = GROUPS.find(x => x[0] === S.group) || GROUPS[0];
+    const g = ([k, l]) => `<button class="${S.group === k ? 'on' : ''}" data-act="grp" data-v="${k}" aria-pressed="${S.group === k}">${l}</button>`;
+    return `<button class="kb" data-act="knob" style="--a:${now[2]}deg" aria-label="並びを変える(いまは${now[1]})"></button>`
+      + `<span class="op"><span class="cap" aria-hidden="true">並び</span>${GROUPS.map(g).join('')}</span>`;
   }
 
   function list(S, gs, total) {
-    if (!total) return `<div class="empty">まだ名刺がありません。<br>${S.mode === 'single' ? '下の「撮る」' : '右下の黒い丸'}から読み取りページを開いて名刺を撮り、<br>「取り込む」で入れます。</div>`;
+    if (!total) return `<div class="empty">まだ名刺がありません。<br>${S.mode === 'single' ? '下の「撮る」' : '右下のカメラのボタン'}から読み取りページを開いて名刺を撮り、<br>「取り込む」で入れます。</div>`;
     const n = gs.reduce((a, g) => a + g.people.length, 0);
     if (!n) {
       if (S.q) return `<div class="empty">「${e(S.q)}」は見つかりませんでした</div>`;
@@ -208,7 +212,7 @@ M.views = (function () {
     // 見出しの欄を広くとり(.set)、説明が長いときは次の行へ続ける(wr)
     const out = [
       row('読み取り', area('reader', 'https://claude.ai/artifact/…', st.reader, ' id="reader" inputmode="url" style="font-size:11px"'), 'e wr'),
-      row('', `<span class="v2 mu">${S.mode === 'single' ? '一覧の下の「撮る」' : '一覧の右下の黒い丸'}で開くページ</span>`, 'wr'),
+      row('', `<span class="v2 mu">${S.mode === 'single' ? '一覧の下の「撮る」' : '一覧の右下のカメラのボタン'}で開くページ</span>`, 'wr'),
       row('バックアップ', '<span class="v2">名刺と絵をファイルに</span><button class="lk" data-act="backup">書き出す</button><button class="lk" data-act="restore">読み込む</button>', 'wr'),
       row('見本', '<span class="v2">架空の名刺 9 枚で試す</span><button class="lk" data-act="sample">入れる</button><button class="lk" data-act="unsample">消す</button>', 'wr'),
       row('全部消す', `<span class="v2 mu">${S.wipeArm ? '' : '先にバックアップを'}</span><button class="lk${S.wipeArm ? ' red' : ''}" data-act="wipe">${S.wipeArm ? 'もう一度押すと全部消えます' : '消す'}</button>`, 'wr'),

@@ -1,0 +1,88 @@
+/* 見た目: 機器の方向 D4(つまみとフェーダー)+ D3 の縦書きの題(2026-12-21 に決めたもの)
+   preview\機器の方向10案\ の base.css + d4.css + d3.css の縦書きの題の部分から作った。app.css のあとに読む
+   明るい灰の筐体 / 黒い角丸のパッドを一回り明るい台に載せる / オレンジと黄色の小さな点だけを差し色に /
+   等幅の小さなラベル / 太い字の名前と数字 / 輪郭の丸い札。行の高さ 40 の格子はそのまま */
+:root {
+  --paper: #E9E7E2; --ink: #111; --red: #F26A1B;
+  --g1: #6B6963; --g2: #8F8C85; --g3: #B3B0A9; --rule: #D3D0C9; --fold: #C9C6BF;
+  --dot1: #F26A1B; --dot2: #F5C400; --pad: #111; --pad-ink: #F3F2EE; --plate: #F8F7F4;
+  --lab: 'M PLUS 1 Code', monospace;
+  --mono: 'Inter', 'M PLUS 1 Code', sans-serif;
+  --jp: 'IBM Plex Sans JP', sans-serif;
+  --nmf: 'Noto Sans JP', sans-serif;
+}
+/* 等幅の小さなラベル */
+.lb, .fl, .st, .tb, .grp button, .kx button, .ntab, .sh, .who .kn, .card .sd, .q input, .row .lk, .tag, .unit, .ed.kn { font-family: var(--lab); }
+.lb, .fl { letter-spacing: .08em; }
+/* 数字(人数・電話・日付)は太い字 */
+.bc { font-family: var(--mono); letter-spacing: 0; font-feature-settings: 'tnum' 1; }
+.num { font-family: 'Inter', sans-serif; font-weight: 700; letter-spacing: -.03em; font-size: 50px; line-height: .8; }
+.fv.bc { font-size: 15.5px; font-weight: 500; }
+.fx .bc { font-size: 14.5px; font-weight: 600; }
+.tb .bc { font-size: 12.5px; font-weight: 600; color: var(--dot1); }
+/* 名前は太く(直す画面の名前の欄も同じ字) */
+.who .nmb { font-family: var(--nmf); font-weight: 700; letter-spacing: .02em; font-size: 29px; }
+.ed.nm { font-family: var(--nmf); font-weight: 700; letter-spacing: .02em; font-size: 29px; }
+.ed.bc { font-weight: 500; font-size: 15.5px; }
+.it .nm { font-weight: 500; }
+.it.on .nm { font-weight: 700; }
+.it.on::before { background: var(--dot1); width: 6px; height: 6px; border-radius: 50%; left: -14px; top: 18px; }
+/* 一覧・タブ: 選んだ札は黒い丸い札、前にオレンジの点 */
+.r0 { border-bottom: 1.5px solid var(--ink); gap: 10px; padding-top: 12px; }
+.tb { padding: 5px 11px; margin: -5px 0; border-radius: 999px; color: var(--g1); }
+.tb.on { background: var(--ink); color: var(--paper); }
+.tb.on::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--dot1); margin-right: 7px; vertical-align: 1px; }
+.dot { background: var(--dot1); width: 5px; height: 5px; }
+/* パッド: 黒い角丸の四角を、一回り明るい台に載せる。主のボタンはパッドの角にオレンジの点 */
+.ci { width: 44px; height: 44px; border-radius: 13px; border: 0; background: var(--pad); color: var(--pad-ink); box-shadow: 0 0 0 5px var(--plate); position: relative; }
+.ci.k { background: var(--pad); color: var(--pad-ink); }
+.ci.k::after { content: ''; position: absolute; right: 6px; top: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--dot1); }
+.ab { font-family: var(--lab); font-size: 11px; gap: 10px; }
+.bb { border-top: 1.5px solid var(--ink); }
+/* 状態は輪郭の丸い札 */
+.st { border: 1.2px solid currentColor; border-radius: 999px; padding: 3px 10px 3px 8px; margin: -4px 0; letter-spacing: .04em; color: var(--ink); }
+.st.todo { color: var(--dot1); }
+.st svg { width: 12px; height: 12px; }
+/* 写真の台・表と裏 */
+.card .pic { background: #F3F2EE; box-shadow: none; border-radius: 6px; }
+.card .sd button.on { border-bottom: 0; color: var(--ink); }
+.card .sd button.on::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--dot1); margin-right: 5px; vertical-align: 1px; }
+/* 下のタブ(閉じた画面) */
+.single .ntab { border-top: 1.5px solid var(--ink); font-size: 11px; color: var(--g2); }
+.ntab button.on::before { width: 6px; height: 6px; background: var(--dot1); }
+.single .L .hd .top .q { border-bottom: 1px solid var(--g3); }
+.big-card { background: rgba(233, 231, 226, .97); }
+/* 長い文字の行: 等幅のラベルと中身の字は字の下の線の位置が違い、そろえると行が 41 になる。ラベルの行の高さを少し小さくして 40 に収める */
+.row.wr:not(.e) > .fl { line-height: 36px; }
+/* 閉じた画面の名刺の横: 会った日の場所が入りきらないときは次の行へ(メモが2行でも枠の中に収まるよう、間を少しつめる) */
+.single .fx { flex-wrap: wrap; row-gap: 0; }
+.single .meta { gap: 6px; }
+
+/* ---------- D4: 五十音の目次はフェーダー(縦の溝とつまみ) ---------- */
+.kx button { color: var(--g3); position: relative; padding-left: 15px; }
+.kx::before { content: ''; position: absolute; left: 4px; top: 8px; bottom: 8px; width: 1.5px; background: var(--ink); }
+.kx button::before { content: ''; position: absolute; left: 1px; top: 50%; width: 8px; height: 1px; background: var(--g3); }
+.kx button.on::after { content: ''; position: absolute; left: -1px; top: 50%; width: 12px; height: 18px; margin-top: -9px; border-radius: 3px; background: linear-gradient(var(--paper), var(--paper)) center / 7px 1.5px no-repeat, var(--ink); }
+
+/* ---------- D4: 並びは黒いつまみ。黄色い点の向きが今の並び(押すと 五十音 → 会った日 → 会社 と回る) ----------
+   開いた画面 = つまみと3つの字(字を押しても選べる)、閉じた画面 = つまみと「並び」と今の並びだけ */
+.grp { align-items: flex-end; gap: 12px; padding-bottom: 0; margin-left: auto; align-self: flex-end; }
+.grp .kb { width: 30px; height: 30px; padding: 0; margin: 0 0 3px; border-radius: 50%; background: var(--ink); position: relative; box-shadow: 0 0 0 4px var(--plate); flex-shrink: 0; }
+.grp .kb::before { content: ''; position: absolute; inset: -9px; } /* 押せる広さ */
+.grp .kb::after { content: ''; position: absolute; left: 50%; top: 5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--dot2); transform-origin: 2.5px 10px; transform: rotate(var(--a)); }
+.grp .op { display: flex; flex-direction: column; align-items: flex-start; font-family: var(--lab); font-size: 9.5px; line-height: 13px; color: var(--g3); }
+.grp .op button { font-size: 9.5px; line-height: 13px; letter-spacing: 0; padding: 0 6px 0 0; margin: 0; color: var(--g3); white-space: nowrap; }
+.grp .op button.on { color: var(--ink); font-weight: 400; }
+.grp .op .cap { color: var(--g1); letter-spacing: .12em; font-size: 9px; }
+.spread .grp .op .cap, .single .grp .op button:not(.on) { display: none; }
+.single .grp .op button.on { pointer-events: none; }
+
+/* ---------- D3: 左の端に「名刺」を太い縦書きで。横に小さな副題、下にオレンジと黄色の点 ---------- */
+.vt { position: absolute; left: 9px; top: calc(var(--pt) - 2px); display: flex; gap: 3px; align-items: flex-start; pointer-events: none; }
+.vt .s { writing-mode: vertical-rl; font-family: var(--lab); font-size: 9px; letter-spacing: .12em; color: var(--g1); line-height: 1; padding-top: 2px; }
+.vt .t { display: flex; flex-direction: column; align-items: center; }
+.vt .t span { writing-mode: vertical-rl; font-family: var(--nmf); font-weight: 900; font-size: 25px; letter-spacing: .1em; line-height: 1; color: var(--ink); }
+.vt .t::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--dot1); margin-top: 8px; box-shadow: 0 12px 0 var(--dot2); }
+.pg.L .hd .top #lbl { visibility: hidden; }
+/* 直す画面: 数字の欄の空のときの字は、ふつうの字で */
+.ed.bc::placeholder { font-family: var(--jp); font-weight: 400; }

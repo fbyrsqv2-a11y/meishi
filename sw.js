@@ -1,7 +1,7 @@
 /* オフラインでも開けるようにする。ファイルを直したら CACHE の番号を上げる */
-const CACHE = 'meishi-v5';
+const CACHE = 'meishi-v6';
 const SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css',
+  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'css/theme.css',
   'js/util.js', 'js/store.js', 'js/sample.js', 'js/data.js', 'js/vcard.js', 'js/views.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
