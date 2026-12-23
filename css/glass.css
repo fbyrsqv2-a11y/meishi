@@ -6,13 +6,17 @@
   --paper: #2A2833; --ink: #fff; --red: #FFC2AE; --dot1: #fff; --pad-ink: #fff; --plate: transparent;
   --g1: rgba(255, 255, 255, .9); --g2: rgba(255, 255, 255, .8); --g3: rgba(255, 255, 255, .55); --rule: transparent; --fold: rgba(255, 255, 255, .16);
   /* 帯の色は灰紫の半透明: 明るい夕焼けの上では暗く、暗い山の上では明るくなり、どこでも白い字が読める */
-  --fill: rgba(98, 85, 106, .48); --pad: rgba(255, 255, 255, .16); --bf: blur(9px) saturate(1.25);
+  --fill: rgba(98, 85, 106, .48); --fill-on: rgba(134, 122, 142, .74); --veil: rgba(20, 18, 26, .8); --seg: rgba(255, 255, 255, .26); --pad: rgba(255, 255, 255, .16); --bf: blur(9px) saturate(1.25);
   --rim: inset 0 0 0 .6px rgba(255, 255, 255, .3), inset 0 1.2px 1px -.2px rgba(255, 255, 255, .5), inset 0 -1.2px 1px -.2px rgba(255, 255, 255, .38), 0 0 0 .6px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .14);
   --lab: 'IBM Plex Sans JP', sans-serif; --mono: 'Inter', 'IBM Plex Sans JP', sans-serif;
 }
 /* 絵の右の端は --paper に溶ける(開いた画面の右の時計の帯はアプリの外で、この1色になる) */
 body { background: var(--paper) url(../img/lake-open.jpg) 0 0 / auto 100% no-repeat; }
-@media (max-width: 600px) { body { background-image: url(../img/lake-closed.jpg); } }
+/* 閉じた画面は、本人の待ち受けに合わせた青い夜明け前の色(形は同じ湖) */
+@media (max-width: 600px) {
+  :root { --paper: #1C2430; --fill: rgba(58, 71, 92, .54); --fill-on: rgba(108, 124, 147, .74); --seg: rgba(255, 255, 255, .2); --veil: rgba(13, 17, 24, .8); }
+  body { background-image: url(../img/lake-closed-blue.jpg); }
+}
 .pg { z-index: 0; }
 
 /* ---------- 字 ---------- */
@@ -32,7 +36,7 @@ body { background: var(--paper) url(../img/lake-open.jpg) 0 0 / auto 100% no-rep
 .sg3 { display: flex; height: 30px; padding: 2px; border-radius: 15px; background: var(--fill); box-shadow: inset 0 0 0 .6px rgba(255, 255, 255, .28); }
 .sg3 button { position: relative; height: 26px; padding: 0 12px; margin: 0; border-radius: 13px; font: 500 11.5px var(--jp); letter-spacing: 0; color: rgba(255, 255, 255, .9); white-space: nowrap; }
 .sg3 button::before { content: ''; position: absolute; inset: -4px 0 -12px; }
-.sg3 button.on { background: rgba(255, 255, 255, .26); color: #fff; font-weight: 600; }
+.sg3 button.on { background: var(--seg); color: #fff; font-weight: 600; }
 /* 状態の札は、下のふりがなと離すために小さく */
 .st, .st.todo { padding: 1px 8px 1px 6px; font-size: 10px; line-height: 16px; color: #fff; border-color: rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .1); }
 .eb { bottom: 0; }
@@ -56,7 +60,7 @@ body { background: var(--paper) url(../img/lake-open.jpg) 0 0 / auto 100% no-rep
 .row:not(.blank):not(.sh)::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 2px; bottom: 2px; border-radius: 10px; background: var(--fill); box-shadow: inset 0 0 0 .6px rgba(255, 255, 255, .12); }
 .row.wr > .fl, .row.wr > .fv { z-index: 1; }
 .R .rows:not(.set) .row > .fl { width: 38px; }
-.row.it.on:not(.blank):not(.sh)::after { background: rgba(134, 122, 142, .74); }
+.row.it.on:not(.blank):not(.sh)::after { background: var(--fill-on); }
 .it.on::before { z-index: 1; left: 4px; top: 9px; bottom: 9px; width: 3px; height: auto; border-radius: 2px; background: #fff; }
 .it.on .co { color: #fff; }
 .dot { width: 7px; height: 7px; }
@@ -89,4 +93,6 @@ body { background: var(--paper) url(../img/lake-open.jpg) 0 0 / auto 100% no-rep
 
 /* ---------- 上に重なるもの ---------- */
 .toast { background: #fff; color: var(--paper); }
-.big-card { background: rgba(20, 18, 26, .8); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.big-card { background: var(--veil); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+/* 開いた画面では、右の時計の帯(--paper の1色)へなじませて、境目を出さない */
+.spread .big-card { background: linear-gradient(to right, var(--veil) calc(100% - 60px), var(--paper)); }

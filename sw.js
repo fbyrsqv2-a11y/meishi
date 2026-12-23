@@ -1,10 +1,10 @@
 /* オフラインでも開けるようにする。ファイルを直したら CACHE の番号を上げる */
-const CACHE = 'meishi-v12';
+const CACHE = 'meishi-v13';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'css/theme.css', 'css/glass.css',
   'js/util.js', 'js/store.js', 'js/sample.js', 'js/data.js', 'js/vcard.js', 'js/views.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
-  'img/lake-open.jpg', 'img/lake-closed.jpg'
+  'img/lake-open.jpg', 'img/lake-closed-blue.jpg'
 ];
 
 self.addEventListener('install', e => {

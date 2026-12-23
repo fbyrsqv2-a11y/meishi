@@ -30,6 +30,7 @@
     app.style.setProperty('--n', n);
     app.style.setProperty('--pt', pt + 'px');
     app.style.setProperty('--pb', pb + 'px');
+    app.style.setProperty('--rx', (S.mode === 'spread' ? Math.round(pgR.getBoundingClientRect().left) : 0) + 'px'); // 名刺を大きく見る幕の左の端
     const changed = n !== N;
     N = n;
     return changed;
@@ -58,7 +59,9 @@
   }
 
   /* ---------- 右のページ ---------- */
+  const unzoom = () => { const z = app.querySelector('.big-card'); if (z) z.remove(); };
   function renderR() {
+    unzoom();
     const p = S.sel && M.data.byId(S.sel);
     const reader = M.data.settings.reader || M.READER;
     let html;
@@ -185,6 +188,7 @@
   }
 
   function side(s) {
+    unzoom();
     S.side = s;
     app.classList.toggle('side-R', s === 'R');
     app.classList.toggle('side-L', s === 'L');
@@ -374,7 +378,7 @@
         z.className = 'big-card';
         z.innerHTML = `<img alt="" src="${im.src}"><span class="lb">押すと閉じる</span>`;
         z.addEventListener('click', () => z.remove());
-        pgR.appendChild(z);
+        app.appendChild(z); // ページの中に置くと、時計の帯と下の端まで届かない
         break;
       }
       case 'vcf': { const p = M.data.byId(S.sel); if (p) giveContacts([p]); break; }

@@ -148,7 +148,9 @@ a.fv { color: inherit; text-decoration: none; }
 .row.blank { pointer-events: none; }
 
 /* 名刺を大きく見る */
-.big-card { position: absolute; inset: 0; z-index: 5; background: rgba(250, 250, 247, .97); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; }
+/* 画面の端まで覆う(閉じた画面は全体、開いた画面は右のページ)。名刺の絵は、時計の帯と下の帯をよけた所の真ん中 */
+.big-card { position: fixed; inset: 0 0 0 var(--rx, 0px); z-index: 5; background: rgba(250, 250, 247, .97); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(24px + max(10px, env(safe-area-inset-bottom) - 10px)) 24px; }
+.spread .big-card { padding-right: calc(34px + env(safe-area-inset-right)); }
 .big-card img { max-width: 100%; max-height: calc(100% - 60px); box-shadow: 0 0 0 .5px #BDBCB5, 0 6px 24px rgba(0, 0, 0, .12); }
 .big-card .lb { letter-spacing: .1em; }
 
