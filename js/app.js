@@ -5,14 +5,15 @@
     mode: 'spread', side: 'L', tab: 'all', group: 'kana', q: '', sel: null,
     right: 'detail', backSide: false, imp: { stage: 'ask' }, delArm: false, wipeArm: false
   };
-  let app, pgL, pgR, list, kx, cnt, cntu, tabsEl, grp, qIn, clr, cam, ntab;
-  let N = 9; // 1ページの行の数(画面の高さで変わる)
+  let app, pgL, pgR, list, kx, cnt, cntu, tabsEl, grp, qIn, clr, cam;
+  let RH = 40, N = 9; // 1行の高さと、1ページの行の数(画面の高さで変わる)
+  const R0H = 34; // タブ・会社名の行の高さ(app.css の --r0h)
   const $ = s => document.querySelector(s);
   const todoList = () => M.data.all().filter(p => p.contact !== 'done').sort((a, b) => M.sortKey(a).localeCompare(M.sortKey(b), 'ja'));
 
   /* ---------- 画面の大きさ ----------
      横幅 760 以上の横長 = 開いた画面(見開き)、それ以外 = 閉じた画面(1ページ)
-     行は 40 ずつで、入るだけ入れる。上の余白は 10 以上。あまりは上下に分け、左右のページの線の高さをそろえる */
+     1行は 39〜40 で、入るだけ入れる。上の余白は 9 以上。あまりは上下に分け、左右のページの行の高さをそろえる */
   const screenSize = () => [document.documentElement.clientWidth, document.documentElement.clientHeight];
   function layout() {
     const [w, h] = screenSize();
@@ -20,18 +21,12 @@
     if (mode !== S.mode) { S.mode = mode; S.side = 'L'; }
     app.className = `${S.mode} side-${S.side}`;
     const ph = pgL.clientHeight;
-    const fixed = 88 + 40 + 64, top = 10;
-    let n, pt, pb;
-    if (S.mode === 'spread') {
-      const avail = ph - fixed - top;
-      n = Math.max(3, Math.floor(avail / 40));
-      const extra = Math.max(0, avail - n * 40);
-      pb = Math.floor(extra / 2); pt = top + extra - pb;
-    } else {
-      const avail = ph - fixed - top;
-      n = Math.max(3, Math.floor(avail / 40));
-      pt = top + Math.max(0, avail - n * 40); pb = 0;
-    }
+    const top = 9, avail = ph - 74 - R0H - 60 - top; // 見出し・タブの行・下のバー(app.css の --hh, --r0h, --bbh)
+    const n = Math.max(3, Math.floor(avail / 39));
+    RH = Math.min(40, Math.floor(avail / n));
+    const extra = Math.max(0, avail - n * RH);
+    const pb = S.mode === 'spread' ? Math.floor(extra / 2) : Math.max(0, extra - 4), pt = top + extra - pb;
+    app.style.setProperty('--rh', RH + 'px');
     app.style.setProperty('--n', n);
     app.style.setProperty('--pt', pt + 'px');
     app.style.setProperty('--pb', pb + 'px');
@@ -57,7 +52,6 @@
     kx.hidden = !kx.innerHTML;
     clr.hidden = !S.q;
     cam.href = M.data.settings.reader || M.READER;
-    ntab.innerHTML = M.views.ntab(S);
     fitList();
     markKana();
     return gs;
@@ -82,7 +76,6 @@
     });
     if (S.right === 'settings') fillInfo();
     if (S.right === 'import' && S.imp.stage === 'ask') bindPasteBox();
-    ntab.innerHTML = M.views.ntab(S);
     fitRows();
   }
 
@@ -98,7 +91,7 @@
 
   /* ---------- 長い名前・会社・部署(詳細の見出し) ----------
      名前は1行に入るまで字を小さくする(小さくなりすぎるなら2行)。会社・部署・役職は1つの行に2行まで、
-     3行なら行の間をつめて上の余白も使い、1つの行に収める(下の住所を見せるため)。それでも入らないときは見出しの行を 40 ふやし、下の行の数を同じだけへらす(線の高さは左とそろったまま) */
+     3行なら行の間をつめて上の余白も使い、1つの行に収める(下の住所を見せるため)。それでも入らないときは見出しの行を1行分ふやし、下の行の数を同じだけへらす(線の高さは左とそろったまま) */
   function fitHead() {
     const nm = pgR.querySelector('.who div.nmb');
     if (nm) {
@@ -123,18 +116,18 @@
       if (sp.offsetHeight <= 44) { r0.style.paddingTop = '0'; sp.style.marginTop = 36 - sp.offsetHeight + 'px'; return; }
       r0.classList.remove('m3');
     }
-    const h = sp.offsetHeight, k = Math.ceil((h + 6) / 40);
-    r0.style.height = k * 40 + 'px';
-    r0.style.paddingTop = (k * 40 - h) / 2 + 'px';
+    const h = sp.offsetHeight, k = 1 + Math.max(0, Math.ceil((h - R0H) / RH)), H = R0H + (k - 1) * RH;
+    r0.style.height = H + 'px';
+    r0.style.paddingTop = Math.max(0, (H - h) / 2) + 'px';
     if (k > 1) pgR.style.setProperty('--n', Math.max(2, N - k + 1));
   }
 
   /* ---------- 長い文字の行(wr) ----------
-     住所などは幅で折り返して全部見せる。1つの行(40)に2行まで入れ、入らなければ行を 40 ずつふやす。
-     書く欄は 40 ずつ伸ばす。ふえた分だけ下の空き行を減らす(へったら足す)。線の高さは左のページとそろったまま */
+     住所などは幅で折り返して全部見せる。1つの行に2行まで入れ、入らなければ1行分ずつふやす。
+     書く欄も1行分ずつ伸ばす。ふえた分だけ下の空き行を減らす(へったら足す)。線の高さは左のページとそろったまま */
   function grow(ta) {
-    ta.style.height = '40px';
-    ta.style.height = Math.max(1, Math.round(ta.scrollHeight / 40)) * 40 + 'px';
+    ta.style.height = RH + 'px';
+    ta.style.height = Math.max(1, Math.round(ta.scrollHeight / RH)) * RH + 'px';
   }
   function fitRows() {
     fitHead();
@@ -149,14 +142,14 @@
       const v = r.querySelector('.fv, .v2');
       if (!v || v.offsetHeight <= 41) return;
       r.classList.add('m');
-      const k = Math.ceil((v.offsetHeight + 6) / 40);
-      r.style.height = k * 40 + 'px';
-      r.style.paddingTop = (k * 40 - v.offsetHeight) / 2 + 'px';
+      const k = Math.ceil((v.offsetHeight + 4) / RH);
+      r.style.height = k * RH + 'px';
+      r.style.paddingTop = (k * RH - v.offsetHeight) / 2 + 'px';
     });
     const want = box.clientHeight;
     let h = [...box.children].reduce((a, c) => a + c.offsetHeight, 0);
-    for (let b = box.querySelectorAll(':scope > .row.blank'), i = b.length - 1; h > want && i >= 0; i--, h -= 40) b[i].remove();
-    for (; h + 40 <= want; h += 40) box.insertAdjacentHTML('beforeend', '<div class="row blank" aria-hidden="true"></div>');
+    for (let b = box.querySelectorAll(':scope > .row.blank'), i = b.length - 1; h > want && i >= 0; i--, h -= RH) b[i].remove();
+    for (; h + RH <= want; h += RH) box.insertAdjacentHTML('beforeend', '<div class="row blank" aria-hidden="true"></div>');
     markMore();
   }
   // 下に続きがあるときだけ、右の余白に小さなつまみを出す(今どこを見ているか)
@@ -195,7 +188,6 @@
     S.side = s;
     app.classList.toggle('side-R', s === 'R');
     app.classList.toggle('side-L', s === 'L');
-    ntab.innerHTML = M.views.ntab(S);
   }
   const openRight = (right) => { S.right = right; if (S.mode === 'single') side('R'); renderR(); };
 
@@ -358,9 +350,6 @@
       }
       case 'tab': S.tab = v; S.sel = null; S.right = (v === 'todo' && S.mode === 'spread') ? 'contacts' : 'detail'; list.scrollTop = 0; render(); break;
       case 'grp': S.group = v; list.scrollTop = 0; render(); break;
-      case 'knob': { const o = ['kana', 'met', 'co']; S.group = o[(o.indexOf(S.group) + 1) % o.length]; list.scrollTop = 0; render(); break; }
-      case 'g-kana': case 'g-met': case 'g-co':
-        S.group = act.slice(2); if (S.right !== 'detail') S.right = 'detail'; side('L'); list.scrollTop = 0; render(); break;
       case 'kana': if (Date.now() - kDragged > 500) jumpKana(v); break; // 指・マウスは bindKana が受ける。ここは読み上げ・キーボード用
       case 'clr': S.q = ''; qIn.value = ''; render(); break;
       case 'import': S.imp = { stage: 'ask' }; openRight('import'); break;
@@ -439,7 +428,7 @@
   }
 
   async function boot() {
-    app = $('#app'); pgL = $('.pg.L'); pgR = $('.pg.R'); ntab = $('.ntab');
+    app = $('#app'); pgL = $('.pg.L'); pgR = $('.pg.R');
     pgL.innerHTML = M.views.left();
     list = $('#list'); kx = $('#kx'); cnt = $('#cnt'); cntu = $('#cntu');
     tabsEl = $('#tabs'); grp = $('#grp'); qIn = $('#q'); clr = pgL.querySelector('.clr'); cam = $('#cam');

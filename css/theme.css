@@ -1,7 +1,8 @@
 /* 見た目: 機器の方向 D4(つまみとフェーダー)+ D3 の縦書きの題(2026-12-21 に決めたもの)
    preview\機器の方向10案\ の base.css + d4.css + d3.css の縦書きの題の部分から作った。app.css のあとに読む
+   色とガラスの板は、このあとに読む glass.css で決める(2026-12-23 から)。ここの色は元の D4 のもの
    明るい灰の筐体 / 黒い角丸のパッドを一回り明るい台に載せる / オレンジと黄色の小さな点だけを差し色に /
-   等幅の小さなラベル / 太い字の名前と数字 / 輪郭の丸い札。行の高さ 40 の格子はそのまま */
+   等幅の小さなラベル / 太い字の名前と数字 / 輪郭の丸い札。行の高さ(--rh)の格子はそのまま */
 :root {
   --paper: #E9E7E2; --ink: #111; --red: #F26A1B;
   --g1: #6B6963; --g2: #8F8C85; --g3: #B3B0A9; --rule: #D3D0C9; --fold: #C9C6BF;
@@ -12,7 +13,7 @@
   --nmf: 'Noto Sans JP', sans-serif;
 }
 /* 等幅の小さなラベル */
-.lb, .fl, .st, .tb, .grp button, .kx button, .ntab, .sh, .who .kn, .card .sd, .q input, .row .lk, .tag, .unit, .ed.kn { font-family: var(--lab); }
+.lb, .fl, .st, .tb, .grp button, .kx button, .sh, .who .kn, .card .sd, .q input, .row .lk, .tag, .unit, .ed.kn { font-family: var(--lab); }
 .lb, .fl { letter-spacing: .08em; }
 /* 数字(人数・電話・日付)は太い字 */
 .bc { font-family: var(--mono); letter-spacing: 0; font-feature-settings: 'tnum' 1; }
@@ -47,17 +48,14 @@
 .card .pic { background: #F3F2EE; box-shadow: none; border-radius: 6px; }
 .card .sd button.on { border-bottom: 0; color: var(--ink); }
 .card .sd button.on::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--dot1); margin-right: 5px; vertical-align: 1px; }
-/* 下のタブ(閉じた画面) */
-.single .ntab { border-top: 1.5px solid var(--ink); font-size: 11px; color: var(--g2); }
-.ntab button.on:not(.bk)::before { width: 6px; height: 6px; background: var(--dot1); }
 .L .hd .top .q { border-bottom: 1px solid var(--g3); }
 .big-card { background: rgba(233, 231, 226, .97); }
-/* 長い文字の行: 等幅のラベルと中身の字は字の下の線の位置が違い、そろえると行が 41 になる。ラベルの行の高さを少し小さくして 40 に収める */
-.row.wr:not(.e) > .fl { line-height: 36px; }
+/* 長い文字の行: 等幅のラベルと中身の字は字の下の線の位置が違い、そろえると行が 1 高くなる。ラベルの行の高さを少し小さくして1行に収める */
+.row.wr:not(.e) > .fl { line-height: calc(var(--rh) - 4px); }
 
 /* ---------- 長い名称を切らずに見せる(開いた画面・閉じた画面とも同じ) ---------- */
 .ph { display: inline-block; max-width: 100%; }
-/* 住所など: 1つの行に2行まで。3行からは行を 40 ずつふやし、線は下の端だけに引く(高さは app.js の fitRows) */
+/* 住所など: 1つの行に2行まで。3行からは1行ずつふやし、線は下の端だけに引く(高さは app.js の fitRows) */
 .row.wr.m { background-size: 100% 100%; background-image: linear-gradient(to top, var(--rule) var(--hl), transparent var(--hl)); }
 .row.wr.m > * { top: 0; }
 .row.wr.m > :not(.lk) { line-height: 17px; }
@@ -110,7 +108,7 @@
 .kx.drag .fk { transform: scale(1.25); }
 /* なぞっている間だけ、今の字を大きく出す(ボタンと同じ黒いパッド)。指にも一覧の名前にもかからない、名前と会社の間に置く */
 .kbub {
-  position: absolute; z-index: 4; left: 152px; top: calc(var(--pt) + 128px + (var(--i, 0) + .5) * var(--n) * 4px); width: 52px; height: 52px; margin-top: -26px;
+  position: absolute; z-index: 4; left: 152px; top: calc(var(--pt) + var(--hh) + var(--r0h) + (var(--i, 0) + .5) * var(--n) * var(--rh) / 10); width: 52px; height: 52px; margin-top: -26px;
   display: none; align-items: center; justify-content: center; border-radius: 15px; background: var(--pad); color: var(--pad-ink); box-shadow: 0 0 0 5px var(--plate);
   font-family: var(--nmf); font-weight: 700; font-size: 26px; line-height: 1; pointer-events: none; transition: top .11s cubic-bezier(.2, .9, .3, 1.25);
 }
@@ -118,26 +116,13 @@
 .kbub.on { display: flex; }
 @media (prefers-reduced-motion: reduce) { .kx .fk, .kbub { transition: none; } }
 
-/* ---------- D4: 並びは黒いつまみ。黄色い点の向きが今の並び(押すと 五十音 → 会った日 → 会社 と回る) ----------
-   開いた画面 = つまみと3つの字(字を押しても選べる)、閉じた画面 = つまみと「並び」と今の並びだけ */
-.grp { align-items: flex-end; gap: 12px; padding-bottom: 0; margin-left: auto; align-self: flex-end; }
-.grp .kb { width: 30px; height: 30px; padding: 0; margin: 0 0 3px; border-radius: 50%; background: var(--ink); position: relative; box-shadow: 0 0 0 4px var(--plate); flex-shrink: 0; }
-.grp .kb::before { content: ''; position: absolute; inset: -9px; } /* 押せる広さ */
-.grp .kb::after { content: ''; position: absolute; left: 50%; top: 5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--dot2); transform-origin: 2.5px 10px; transform: rotate(var(--a)); }
-.grp .op { display: flex; flex-direction: column; align-items: flex-start; font-family: var(--lab); font-size: 9.5px; line-height: 13px; color: var(--g3); }
-.grp .op button { font-size: 9.5px; line-height: 13px; letter-spacing: 0; padding: 0 6px 0 0; margin: 0; color: var(--g3); white-space: nowrap; }
-.grp .op button.on { color: var(--ink); font-weight: 400; }
-.grp .op .cap { color: var(--g1); letter-spacing: .12em; font-size: 9px; }
-.spread .grp .op .cap, .single .grp .op button:not(.on) { display: none; }
-.single .grp .op button.on { pointer-events: none; }
-
 /* ---------- D3: 左の端に「名刺」を太い縦書きで。下にオレンジと黄色の点 ----------
    横は五十音のフェーダー(つまみの左の端〜字の右の端)の真ん中、縦は大きな数字の上の端にそろえる */
 .vt { position: absolute; left: 12px; top: calc(var(--pt) + 38px); pointer-events: none; }
 .vt .t { display: flex; flex-direction: column; align-items: center; }
 .vt .t span { writing-mode: vertical-rl; font-family: var(--nmf); font-weight: 900; font-size: 25px; letter-spacing: .1em; line-height: 1; color: var(--ink); }
 .vt .t::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--dot1); margin-top: 8px; box-shadow: 0 12px 0 var(--dot2); }
-/* 編集: 名前の横の小さなパッド(左のページの並びのつまみと同じ高さ) */
+/* 編集: 名前の横の小さなパッド(左のページの並びのボタンと同じ高さ) */
 .who { position: relative; }
 .who.ed1 { padding-right: 74px; }
 .eb { position: absolute; right: 0; bottom: 3px; display: flex; align-items: center; gap: 9px; font-family: var(--lab); font-size: 11px; white-space: nowrap; }
@@ -145,6 +130,3 @@
 .eb::before { content: ''; position: absolute; inset: -9px; } /* 押せる広さ */
 /* 直す画面: 数字の欄の空のときの字は、ふつうの字で */
 .ed.bc::placeholder { font-family: var(--jp); font-weight: 400; }
-/* 開いた画面の下のボタン: 実機の幅(1ページ 350)だと最後の字がはみ出すので、閉じた画面と同じく字に合わせた幅に */
-.spread .R .bb { gap: 8px; }
-.spread .R .ab { flex: 1 1 auto; gap: 6px; }

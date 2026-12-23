@@ -1,0 +1,86 @@
+/* 見た目: 案C改「夕暮れの湖」(2026-12-23 に決めたもの)
+   背景の絵(img/lake-*.jpg)の上に、1行ずつのガラスの帯と、丸いガラスに細い線の絵のボタン。字と絵は白。
+   app.css・theme.css のあとに読む。並び(開いた画面・閉じた画面とも同じ)もここで決める */
+:root {
+  color-scheme: dark;
+  --paper: #2A2833; --ink: #fff; --red: #FFC2AE; --dot1: #fff; --pad-ink: #fff; --plate: transparent;
+  --g1: rgba(255, 255, 255, .9); --g2: rgba(255, 255, 255, .8); --g3: rgba(255, 255, 255, .55); --rule: transparent; --fold: rgba(255, 255, 255, .16);
+  /* 帯の色は灰紫の半透明: 明るい夕焼けの上では暗く、暗い山の上では明るくなり、どこでも白い字が読める */
+  --fill: rgba(98, 85, 106, .48); --pad: rgba(255, 255, 255, .16); --bf: blur(9px) saturate(1.25);
+  --rim: inset 0 0 0 .6px rgba(255, 255, 255, .3), inset 0 1.2px 1px -.2px rgba(255, 255, 255, .5), inset 0 -1.2px 1px -.2px rgba(255, 255, 255, .38), 0 0 0 .6px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .14);
+  --lab: 'IBM Plex Sans JP', sans-serif; --mono: 'Inter', 'IBM Plex Sans JP', sans-serif;
+}
+/* 絵の右の端は --paper に溶ける(開いた画面の右の時計の帯はアプリの外で、この1色になる) */
+body { background: var(--paper) url(../img/lake-open.jpg) 0 0 / auto 100% no-repeat; }
+@media (max-width: 600px) { body { background-image: url(../img/lake-closed.jpg); } }
+.pg { z-index: 0; }
+
+/* ---------- 字 ---------- */
+.lb, .fl, .st, .tb { letter-spacing: .03em; }
+.num { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; font-weight: 300; font-size: 50px; letter-spacing: -.02em; }
+.q input::placeholder { color: var(--g1); }
+
+/* ---------- 見出し ---------- */
+.hd { padding-bottom: 4px; }
+.L .hd .top .q { border: 3px solid transparent; height: 32px; padding: 0 10px; border-radius: 16px; background: rgba(255, 255, 255, .16) padding-box; }
+.L .hd .top .q input, .L .hd .top .q .clr { height: 26px; }
+.L .hd .top .q::before, .L .hd .top .q::after { height: 15px; } /* 押せる広さ(枠 3 の内側から測るので、その分を足す) */
+.vt { top: calc(var(--pt) + 29px); }
+.vt .t::after { margin-top: 5px; width: 6px; height: 6px; box-shadow: 0 10px 0 rgba(255, 255, 255, .45); }
+/* 並びの切り替え: 3つ並びのボタン。見た目は 26、押せる高さは 42(上はさがす欄、下はタブの押せる所にかからないように) */
+.grp { align-items: flex-end; gap: 12px; padding-bottom: 3px; margin-left: auto; align-self: flex-end; }
+.sg3 { display: flex; height: 30px; padding: 2px; border-radius: 15px; background: var(--fill); box-shadow: inset 0 0 0 .6px rgba(255, 255, 255, .28); }
+.sg3 button { position: relative; height: 26px; padding: 0 12px; margin: 0; border-radius: 13px; font: 500 11.5px var(--jp); letter-spacing: 0; color: rgba(255, 255, 255, .9); white-space: nowrap; }
+.sg3 button::before { content: ''; position: absolute; inset: -4px 0 -12px; }
+.sg3 button.on { background: rgba(255, 255, 255, .26); color: #fff; font-weight: 600; }
+/* 状態の札は、下のふりがなと離すために小さく */
+.st, .st.todo { padding: 1px 8px 1px 6px; font-size: 10px; line-height: 16px; color: #fff; border-color: rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .1); }
+.eb { bottom: 0; }
+
+/* ---------- タブ・会社名の行: 選んだ札は白い塗りに濃い字 ---------- */
+.r0 { padding-top: 0; align-items: center; border-bottom: 0; }
+.r0.org.m, .r0.org.m .ph { line-height: 16px; }
+.tb.on { background: #fff; color: var(--paper); font-weight: 500; }
+.tb.on::before { display: none; }
+.tb .bc { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; margin-left: 3px; border-radius: 9px; background: #fff; color: var(--paper); font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.tb.on .bc { background: var(--paper); color: #fff; }
+
+/* ---------- 行: 1行ずつのガラスの帯 ---------- */
+.row { border-bottom: 0; padding-left: 11px; padding-right: 8px; z-index: 0; }
+.row:not(.blank):not(.sh)::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 2px; bottom: 2px; border-radius: 10px; background: var(--fill); box-shadow: inset 0 0 0 .6px rgba(255, 255, 255, .12); }
+.row.wr > .fl, .row.wr > .fv { z-index: 1; }
+.R .rows:not(.set) .row > .fl { width: 38px; }
+.row.it.on:not(.blank):not(.sh)::after { background: rgba(134, 122, 142, .74); }
+.it.on::before { z-index: 1; left: 4px; top: 9px; bottom: 9px; width: 3px; height: auto; border-radius: 2px; background: #fff; }
+.it.on .co { color: #fff; }
+.dot { width: 7px; height: 7px; }
+
+/* ---------- 名刺の写真と、会った日・メモ ---------- */
+.cb { border: 0; padding: 7px 10px 8px; height: calc(var(--rh) * 3 - 2px); margin-bottom: 2px; border-radius: 14px; background: var(--fill); box-shadow: inset 0 0 0 .6px rgba(255, 255, 255, .14); }
+.card { width: 138px; }
+.card .pic { width: 138px; height: 83px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 .6px rgba(0, 0, 0, .25), 0 3px 10px rgba(0, 0, 0, .18); }
+.meta { gap: 4px; }
+.meta .fl { line-height: 13px; }
+.meta .fx { line-height: 18px; }
+.meta .pl { line-height: 1.3; }
+.meta .memo { line-height: 17px; margin-top: 2px; }
+
+/* ---------- 下のバー: 丸いガラスのボタン。名前は絵の下 ---------- */
+.ci, .eb .pd, .kbub { background: var(--pad); -webkit-backdrop-filter: var(--bf); backdrop-filter: var(--bf); box-shadow: var(--rim); color: #fff; }
+.ci, .ci.k { width: 37px; height: 37px; border-radius: 50%; background: rgba(255, 255, 255, .15); color: #fff; }
+.ci.k::after, .kbub::after { display: none; }
+.eb .pd { border-radius: 50%; }
+.bb { border-top: 0; align-items: flex-start; gap: 0; padding: 4px 0 6px; }
+.L .bb { margin-left: -30px; margin-right: -10px; }
+.R .bb { margin: 0 -8px; }
+.ab { flex: 1 1 0; flex-direction: column; gap: 1px; font-size: 10.5px; line-height: 12px; }
+
+/* ---------- 五十音の目次 ---------- */
+.kx::before { background: rgba(255, 255, 255, .65); width: 2px; border-radius: 1px; }
+.kx button { color: #fff; }
+.kx button:disabled { opacity: .4; }
+.kx .fk { border-radius: 6px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+
+/* ---------- 上に重なるもの ---------- */
+.toast { background: #fff; color: var(--paper); }
+.big-card { background: rgba(20, 18, 26, .8); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }

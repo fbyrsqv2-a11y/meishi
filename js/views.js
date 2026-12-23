@@ -23,7 +23,7 @@ M.views = (function () {
 <div class="bb">
   <button class="ab" data-act="import"><span class="ci">${I.import}</span>取り込む</button>
   <a class="ab btn" id="cam" href="#" target="_blank" rel="noopener" aria-label="撮る(読み取りページを開く)"><span class="ci k">${I.cam}</span>撮る</a>
-  <button class="ab sets" data-act="settings"><span class="ci">${I.gear}</span>設定</button>
+  <button class="ab" data-act="settings"><span class="ci">${I.gear}</span>設定</button>
 </div>
 <nav class="kx" id="kx" aria-label="五十音で飛ぶ"></nav>
 <div class="kbub" id="kbub" aria-hidden="true"></div>
@@ -34,13 +34,10 @@ M.views = (function () {
     const t = (k, l) => `<button class="tb${S.tab === k ? ' on' : ''}" role="tab" aria-selected="${S.tab === k}" data-act="tab" data-v="${k}">${l}</button>`;
     return t('all', 'すべて') + t('recent', S.mode === 'single' ? '最近' : '最近の取り込み') + t('todo', `連絡先に未登録${todo ? ` <span class="bc">${todo}</span>` : ''}`);
   }
-  // 並び: 黒いつまみ(押すと次の並び)と字。点の向きで今の並びがわかる
-  const GROUPS = [['kana', '五十音', -55], ['met', '会った日', 0], ['co', '会社', 55]];
+  // 並び: 3つ並びのボタン(開いた画面・閉じた画面とも同じ)
+  const GROUPS = [['kana', '五十音'], ['met', '会った日'], ['co', '会社']];
   function groups(S) {
-    const now = GROUPS.find(x => x[0] === S.group) || GROUPS[0];
-    const g = ([k, l]) => `<button class="${S.group === k ? 'on' : ''}" data-act="grp" data-v="${k}" aria-pressed="${S.group === k}">${l}</button>`;
-    return `<button class="kb" data-act="knob" style="--a:${now[2]}deg" aria-label="並びを変える(いまは${now[1]})"></button>`
-      + `<span class="op"><span class="cap" aria-hidden="true">並び</span>${GROUPS.map(g).join('')}</span>`;
+    return `<span class="sg3" role="group">${GROUPS.map(([k, l]) => `<button class="${S.group === k ? 'on' : ''}" data-act="grp" data-v="${k}" aria-pressed="${S.group === k}">${l}</button>`).join('')}</span>`;
   }
 
   function list(S, gs, total) {
@@ -103,6 +100,7 @@ M.views = (function () {
   ${rows}${blank(n - 9)}
 </div>
 <div class="bb">
+  ${S.mode === 'single' ? ab(I.back, '一覧', 'data-act="back"') : ''}
   ${tel ? ab(I.phone, '電話', `href="tel:${tel}"`, 1) : `<span class="ab off"><span class="ci k">${I.phone}</span>電話</span>`}
   ${p.email ? ab(I.mail, 'メール', `href="mailto:${e(p.email)}"`) : `<span class="ab off"><span class="ci">${I.mail}</span>メール</span>`}
   ${p.addr ? ab(I.map, '地図', `href="https://maps.apple.com/?q=${encodeURIComponent(p.addr)}" target="_blank" rel="noopener"`) : `<span class="ab off"><span class="ci">${I.map}</span>地図</span>`}
@@ -196,7 +194,7 @@ M.views = (function () {
     const out = [
       row('<span class="stepn">1</span>', '<span class="v2">「連絡先に入れる」を押す</span>'),
       row('<span class="stepn">2</span>', '<span class="v2">「連絡先」→「すべての連絡先を追加」</span>'),
-      row('<span class="stepn">3</span>', '<span class="v2">戻って「入れた」(オレンジの点が消える)</span>'),
+      row('<span class="stepn">3</span>', '<span class="v2">戻って「入れた」(白い点が消える)</span>'),
       row('', '<span class="lb">うまくいかないとき</span><button class="lk" data-act="vcfopen">開いて入れる</button>')
     ];
     list.forEach(p => out.push(`<button class="row go" data-act="pick" data-id="${e(p.id)}"><span class="fl"></span><span class="v2">${e(p.name || p.company)}</span><span class="v2 mu" style="margin-left:10px">${e(p.company || '')}</span>${p.contact === 'changed' ? '<span class="ar red">入れ直す</span>' : ''}</button>`));
@@ -209,6 +207,7 @@ M.views = (function () {
 <div class="bb">
   ${ab(I.person, '連絡先に入れる', 'data-act="vcfall"' + (list.length ? '' : ' disabled'), 1)}
   ${ab(I.check, '入れた', 'data-act="vcfdone"' + (list.length ? '' : ' disabled'))}
+  ${S.mode === 'single' ? ab(I.x, '閉じる', 'data-act="close"') : ''}
 </div>`;
   }
 
@@ -257,13 +256,5 @@ M.views = (function () {
 </div>`;
   }
 
-  function ntab(S) {
-    // 右のページを見ているとき、今の並びのタブは「‹ 戻る」になる(見ていた所のまま一覧へ)
-    const b = (k, l, on) => on && S.side === 'R' && k !== 'settings' ? `<button class="on bk" data-act="back" aria-label="一覧へ戻る">${I.back}${l}</button>`
-      : `<button class="${on ? 'on' : ''}" data-act="${k}">${l}</button>`;
-    const onL = S.side === 'L' || S.right !== 'settings';
-    return b('g-kana', '名刺', onL && S.group === 'kana') + b('g-met', '会った日', onL && S.group === 'met') + b('g-co', '会社', onL && S.group === 'co') + b('settings', '設定', S.side === 'R' && S.right === 'settings');
-  }
-
-  return { left, tabs, groups, list, kana, detail, edit, importAsk, importPlan, contacts, settings, start, ntab };
+  return { left, tabs, groups, list, kana, detail, edit, importAsk, importPlan, contacts, settings, start };
 })();
