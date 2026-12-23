@@ -102,7 +102,21 @@
 .kx button { color: var(--g3); position: relative; padding-left: 15px; }
 .kx::before { content: ''; position: absolute; left: 4px; top: 8px; bottom: 8px; width: 1.5px; background: var(--ink); }
 .kx button::before { content: ''; position: absolute; left: 1px; top: 50%; width: 8px; height: 1px; background: var(--g3); }
-.kx button.on::after { content: ''; position: absolute; left: -1px; top: 50%; width: 12px; height: 18px; margin-top: -9px; border-radius: 3px; background: linear-gradient(var(--paper), var(--paper)) center / 7px 1.5px no-repeat, var(--ink); }
+/* つまみ: 指でなぞって動かせる(app.js の bindKana)。字の位置にだけ止まる。押せる広さは左の端から一覧の手前まで */
+.kx { touch-action: none; cursor: pointer; }
+.kx::after { content: ''; position: absolute; inset: -6px -14px -6px -12px; }
+.kx .fk { position: absolute; left: -1px; top: calc((var(--i) + .5) * 10%); width: 12px; height: 18px; margin-top: -9px; transition: top .11s cubic-bezier(.2, .9, .3, 1.25), transform .12s; pointer-events: none; border-radius: 3px; background: linear-gradient(var(--paper), var(--paper)) center / 7px 1.5px no-repeat, var(--ink); }
+
+.kx.drag .fk { transform: scale(1.25); }
+/* なぞっている間だけ、今の字を大きく出す(ボタンと同じ黒いパッド)。指にも一覧の名前にもかからない、名前と会社の間に置く */
+.kbub {
+  position: absolute; z-index: 4; left: 152px; top: calc(var(--pt) + 128px + (var(--i, 0) + .5) * var(--n) * 4px); width: 52px; height: 52px; margin-top: -26px;
+  display: none; align-items: center; justify-content: center; border-radius: 15px; background: var(--pad); color: var(--pad-ink); box-shadow: 0 0 0 5px var(--plate);
+  font-family: var(--nmf); font-weight: 700; font-size: 26px; line-height: 1; pointer-events: none; transition: top .11s cubic-bezier(.2, .9, .3, 1.25);
+}
+.kbub::after { content: ''; position: absolute; right: 7px; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--dot1); }
+.kbub.on { display: flex; }
+@media (prefers-reduced-motion: reduce) { .kx .fk, .kbub { transition: none; } }
 
 /* ---------- D4: 並びは黒いつまみ。黄色い点の向きが今の並び(押すと 五十音 → 会った日 → 会社 と回る) ----------
    開いた画面 = つまみと3つの字(字を押しても選べる)、閉じた画面 = つまみと「並び」と今の並びだけ */

@@ -42,6 +42,7 @@
 
   /* ---------- 左のページ ---------- */
   function renderL() {
+    kHold = null;
     const all = M.data.all();
     const gs = M.data.view(S.tab, S.group, S.q);
     const shown = gs.reduce((a, g) => a + g.people.length, 0);
@@ -199,18 +200,65 @@
   const openRight = (right) => { S.right = right; if (S.mode === 'single') side('R'); renderR(); };
 
   /* ---------- 五十音の目次 ---------- */
+  // 押す・なぞって動かす。つまみは字の位置にだけ止まり、一覧もその頭文字の先頭へ動く
+  let kHold = null; // 目次で選んだ字。「わ」のように一覧の下の端で先頭まで上がらない字でも、一覧に触るまでつまみを戻さない
+  let kDragged = 0;
+  function setKana(g) {
+    kx.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === g));
+    const i = M.KANA.indexOf(g), f = kx.querySelector('.fk');
+    if (!f) return;
+    f.hidden = i < 0;
+    if (i >= 0) f.style.setProperty('--i', i);
+  }
   function markKana() {
     if (kx.hidden) return;
+    if (kHold) { setKana(kHold); return; }
     let g = null;
     for (const el of list.querySelectorAll('.it[data-g]')) { if (el.offsetTop + 20 >= list.scrollTop) { g = el.dataset.g; break; } }
-    kx.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === g));
+    setKana(g);
   }
   function jumpKana(k) {
-    const order = M.KANA.indexOf(k);
-    const el = [...list.querySelectorAll('.it[data-g]')].find(x => M.KANA.indexOf(x.dataset.g) >= order || x.dataset.g === '他');
-    if (el) list.scrollTop = el.offsetTop;
-    markKana();
-    if (el && el.offsetTop > list.scrollTop + 1) kx.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === el.dataset.g));
+    const el = list.querySelector(`.it[data-g="${k}"]`);
+    if (!el) return;
+    kHold = k;
+    list.scrollTop = el.offsetTop;
+    setKana(k);
+  }
+  function bindKana() {
+    const bub = $('#kbub');
+    let id = null, now = null;
+    // 指の高さにいちばん近い、人のいる字
+    const near = y => {
+      const r = kx.getBoundingClientRect(), h = r.height / M.KANA.length;
+      let best = null, d = Infinity;
+      kx.querySelectorAll('button:not(:disabled)').forEach(b => { const x = Math.abs(r.top + (M.KANA.indexOf(b.dataset.v) + .5) * h - y); if (x < d) { d = x; best = b.dataset.v; } });
+      return best;
+    };
+    const go = y => {
+      const k = near(y);
+      if (!k || k === now) return;
+      now = k;
+      jumpKana(k);
+      bub.textContent = k;
+      bub.style.setProperty('--i', M.KANA.indexOf(k));
+    };
+    const end = e => {
+      if (e.pointerId !== id) return;
+      id = now = null; kDragged = Date.now();
+      list.style.overflowY = '';
+      kx.classList.remove('drag'); bub.classList.remove('on');
+    };
+    kx.addEventListener('pointerdown', e => {
+      if (id !== null || (e.pointerType === 'mouse' && e.button)) return;
+      id = e.pointerId; now = null;
+      try { kx.setPointerCapture(id); } catch (err) { /* 指がもう離れているとき */ }
+      list.style.overflowY = 'hidden'; // はらった勢いで動いている一覧を止める
+      go(e.clientY);
+      kx.classList.add('drag'); bub.classList.add('on');
+    });
+    kx.addEventListener('pointermove', e => { if (e.pointerId === id) go(e.clientY); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => kx.addEventListener(t, end));
+    ['pointerdown', 'wheel'].forEach(t => list.addEventListener(t, () => { kHold = null; }, { passive: true }));
   }
 
   /* ---------- 取り込む ---------- */
@@ -313,7 +361,7 @@
       case 'knob': { const o = ['kana', 'met', 'co']; S.group = o[(o.indexOf(S.group) + 1) % o.length]; list.scrollTop = 0; render(); break; }
       case 'g-kana': case 'g-met': case 'g-co':
         S.group = act.slice(2); if (S.right !== 'detail') S.right = 'detail'; side('L'); list.scrollTop = 0; render(); break;
-      case 'kana': jumpKana(v); break;
+      case 'kana': if (Date.now() - kDragged > 500) jumpKana(v); break; // 指・マウスは bindKana が受ける。ここは読み上げ・キーボード用
       case 'clr': S.q = ''; qIn.value = ''; render(); break;
       case 'import': S.imp = { stage: 'ask' }; openRight('import'); break;
       case 'contacts': openRight('contacts'); break;
@@ -420,6 +468,7 @@
       }
     });
     bindSwipe();
+    bindKana();
     layout();
     render();
     // 画面の大きさが変わったら行の数を決め直す。

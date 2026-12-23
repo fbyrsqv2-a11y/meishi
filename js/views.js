@@ -26,6 +26,7 @@ M.views = (function () {
   <button class="ab sets" data-act="settings"><span class="ci">${I.gear}</span>設定</button>
 </div>
 <nav class="kx" id="kx" aria-label="五十音で飛ぶ"></nav>
+<div class="kbub" id="kbub" aria-hidden="true"></div>
 <div class="vt" aria-hidden="true"><span class="t"><span>名刺</span></span></div>`;
   }
 
@@ -61,7 +62,7 @@ M.views = (function () {
 
   function kana(S, has) {
     if (S.group !== 'kana' || S.tab === 'recent') return '';
-    return M.KANA.map(k => `<button data-act="kana" data-v="${k}"${has.has(k) ? '' : ' disabled'}>${k}</button>`).join('');
+    return M.KANA.map(k => `<button data-act="kana" data-v="${k}"${has.has(k) ? '' : ' disabled'}>${k}</button>`).join('') + '<i class="fk" aria-hidden="true" hidden></i>';
   }
 
   // ---------- 右のページ ----------
