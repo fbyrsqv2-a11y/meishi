@@ -1,7 +1,7 @@
 /* 共通の小さな道具(文字・日付・アイコン) */
 'use strict';
 const M = window.M = {};
-M.VERSION = '0.1.10';
+M.VERSION = '0.1.11';
 // 読み取りページ(Claude のアーティファクト)。設定で変えられる
 M.READER = 'https://claude.ai/artifact/L2TcKfShQhPpem7co5qemR';
 

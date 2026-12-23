@@ -7,13 +7,13 @@
   };
   let app, pgL, pgR, list, kx, cnt, cntu, tabsEl, grp, qIn, clr, cam;
   let RH = 40, N = 9; // 1行の高さと、1ページの行の数(画面の高さで変わる)
-  const R0H = 34; // タブ・会社名の行の高さ(app.css の --r0h)
+  const R0H = 60; // タブ・会社名の行の高さ(app.css の --r0h)
   const $ = s => document.querySelector(s);
   const todoList = () => M.data.all().filter(p => p.contact !== 'done').sort((a, b) => M.sortKey(a).localeCompare(M.sortKey(b), 'ja'));
 
   /* ---------- 画面の大きさ ----------
      横幅 760 以上の横長 = 開いた画面(見開き)、それ以外 = 閉じた画面(1ページ)
-     1行は 39〜40 で、入るだけ入れる。上の余白は 9 以上。あまりは上下に分け、左右のページの行の高さをそろえる */
+     1行は 39〜40 で、入るだけ入れる。上の余白は 21 以上。あまりは上下に分け、左右のページの行の高さをそろえる */
   const screenSize = () => [document.documentElement.clientWidth, document.documentElement.clientHeight];
   function layout() {
     const [w, h] = screenSize();
@@ -21,7 +21,7 @@
     if (mode !== S.mode) { S.mode = mode; S.side = 'L'; }
     app.className = `${S.mode} side-${S.side}`;
     const ph = pgL.clientHeight;
-    const top = 9, avail = ph - 74 - R0H - 60 - top; // 見出し・タブの行・下のバー(app.css の --hh, --r0h, --bbh)
+    const top = 21, avail = ph - 88 - R0H - 76 - top; // 見出し・タブの行・下のバー(app.css の --hh, --r0h, --bbh)
     const n = Math.max(3, Math.floor(avail / 39));
     RH = Math.min(40, Math.floor(avail / n));
     const extra = Math.max(0, avail - n * RH);
@@ -144,7 +144,7 @@
       r.classList.add('m');
       const k = Math.ceil((v.offsetHeight + 4) / RH);
       r.style.height = k * RH + 'px';
-      r.style.paddingTop = (k * RH - v.offsetHeight) / 2 + 'px';
+      r.style.paddingTop = (k * RH - v.offsetHeight) / 2 + .5 + 'px';
     });
     const want = box.clientHeight;
     let h = [...box.children].reduce((a, c) => a + c.offsetHeight, 0);

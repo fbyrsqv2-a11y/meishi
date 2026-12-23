@@ -25,7 +25,7 @@ body { background: var(--paper) url(../img/lake-open.jpg) 0 0 / auto 100% no-rep
 .L .hd .top .q { border: 3px solid transparent; height: 32px; padding: 0 10px; border-radius: 16px; background: rgba(255, 255, 255, .16) padding-box; }
 .L .hd .top .q input, .L .hd .top .q .clr { height: 26px; }
 .L .hd .top .q::before, .L .hd .top .q::after { height: 15px; } /* 押せる広さ(枠 3 の内側から測るので、その分を足す) */
-.vt { top: calc(var(--pt) + 29px); }
+.vt { top: calc(var(--pt) + 43px); }
 .vt .t::after { margin-top: 5px; width: 6px; height: 6px; box-shadow: 0 10px 0 rgba(255, 255, 255, .45); }
 /* 並びの切り替え: 3つ並びのボタン。見た目は 26、押せる高さは 42(上はさがす欄、下はタブの押せる所にかからないように) */
 .grp { align-items: flex-end; gap: 12px; padding-bottom: 3px; margin-left: auto; align-self: flex-end; }
@@ -37,8 +37,10 @@ body { background: var(--paper) url(../img/lake-open.jpg) 0 0 / auto 100% no-rep
 .st, .st.todo { padding: 1px 8px 1px 6px; font-size: 10px; line-height: 16px; color: #fff; border-color: rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .1); }
 .eb { bottom: 0; }
 
-/* ---------- タブ・会社名の行: 選んだ札は白い塗りに濃い字 ---------- */
-.r0 { padding-top: 0; align-items: center; border-bottom: 0; }
+/* ---------- タブ・会社名の行: 選んだ札は白い塗りに濃い字 ----------
+   上下のすき間(8 と 18)もこの行の中にとる。部品どうしの間は 15 以上あける(つめると立て込んで見える) */
+.r0 { padding: 8px 0 18px; align-items: center; border-bottom: 0; }
+.r0.org.m { padding-bottom: 0; }
 .r0.org.m, .r0.org.m .ph { line-height: 16px; }
 .tb.on { background: #fff; color: var(--paper); font-weight: 500; }
 .tb.on::before { display: none; }
@@ -46,6 +48,10 @@ body { background: var(--paper) url(../img/lake-open.jpg) 0 0 / auto 100% no-rep
 .tb.on .bc { background: var(--paper); color: #fff; }
 
 /* ---------- 行: 1行ずつのガラスの帯 ---------- */
+/* 一覧は行の区切りで止まる(すき間の手前で、名前の帯が途中で切れて見えないように) */
+#list { scroll-snap-type: y proximity; }
+#list > .row { scroll-snap-align: start; }
+.row.wr.m > :not(.lk) { line-height: 16px; }
 .row { border-bottom: 0; padding-left: 11px; padding-right: 8px; z-index: 0; }
 .row:not(.blank):not(.sh)::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 2px; bottom: 2px; border-radius: 10px; background: var(--fill); box-shadow: inset 0 0 0 .6px rgba(255, 255, 255, .12); }
 .row.wr > .fl, .row.wr > .fv { z-index: 1; }
@@ -70,7 +76,7 @@ body { background: var(--paper) url(../img/lake-open.jpg) 0 0 / auto 100% no-rep
 .ci, .ci.k { width: 37px; height: 37px; border-radius: 50%; background: rgba(255, 255, 255, .15); color: #fff; }
 .ci.k::after, .kbub::after { display: none; }
 .eb .pd { border-radius: 50%; }
-.bb { border-top: 0; align-items: flex-start; gap: 0; padding: 4px 0 6px; }
+.bb { border-top: 0; align-items: flex-start; gap: 0; padding: 20px 0 6px; }
 .L .bb { margin-left: -30px; margin-right: -10px; }
 .R .bb { margin: 0 -8px; }
 .ab { flex: 1 1 0; flex-direction: column; gap: 1px; font-size: 10.5px; line-height: 12px; }

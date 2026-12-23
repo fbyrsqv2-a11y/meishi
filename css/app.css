@@ -1,8 +1,8 @@
 /* 名刺 — B1 親指で操作する(線をそろえた版)
-   格子(ページの上端から): 上の余白 / 見出し74(--hh) / タブ・会社名の行34(--r0h) / 1行39〜40(--rh)×n / 下のバー60(--bbh) / 下の余白
+   格子(ページの上端から): 上の余白 / 見出し88(--hh) / タブ・会社名の行60(--r0h) / 1行39〜40(--rh)×n / 下のバー76(--bbh) / 下の余白
    n・1行の高さ・余白は画面の高さから js で決める(--n, --rh, --pt, --pb)。見出しなどの高さは app.js の layout と同じ数字 */
 :root {
-  --hh: 74px; --r0h: 34px; --rh: 40px; --bbh: 60px;
+  --hh: 88px; --r0h: 60px; --rh: 40px; --bbh: 76px;
   --paper: #FAFAF7; --ink: #141414; --red: #C23B26;
   --g1: #8E8D86; --g2: #A3A29B; --g3: #B0AFA8; --rule: #DAD9D3; --fold: #D0CFC8;
   --mono: 'Barlow Condensed', 'IBM Plex Sans JP', sans-serif;
@@ -37,7 +37,7 @@ input::placeholder, textarea::placeholder { color: var(--g2); opacity: 1; }
 /* ---------- 画面の骨組み ---------- */
 #app {
   position: absolute; inset: 0; display: flex; flex-direction: column;
-  /* 下: ホームバーの帯(iPhone は 34)に 10 だけかける。下のバー(60)の丸いボタン(37)は上に寄せてあるので、帯にかからない */
+  /* 下: ホームバーの帯(iPhone は 34)に 10 だけかける。下のバー(76)の丸いボタン(37)は、下に名前と余白があるので、帯にかからない */
   padding: env(safe-area-inset-top) env(safe-area-inset-right) max(10px, calc(env(safe-area-inset-bottom) - 10px)) env(safe-area-inset-left);
 }
 .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
