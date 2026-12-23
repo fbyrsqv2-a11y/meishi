@@ -61,6 +61,7 @@
     clr.hidden = !S.q;
     cam.href = M.data.settings.reader || M.READER;
     ntab.innerHTML = M.views.ntab(S);
+    fitList();
     markKana();
     return gs;
   }
@@ -77,7 +78,7 @@
     else if (!M.data.all().length) html = M.views.start(S, reader, N);
     else if (p) html = M.views.detail(S, p, N);
     else html = `<div class="hd"><div class="top"><span class="lb">名刺</span></div></div><div class="r0"><span class="mu">左の一覧から選ぶ</span></div><div class="rows"></div>`;
-    pgR.innerHTML = html;
+    pgR.innerHTML = html + '<div class="sl" aria-hidden="true" hidden><i></i></div>';
     pgR.querySelectorAll('img[data-img]').forEach(async im => {
       const src = await M.data.img(im.dataset.img, S.backSide);
       if (src && im.isConnected) im.src = src;
@@ -88,21 +89,88 @@
     fitRows();
   }
 
+  /* ---------- 長い名前・会社(一覧) ----------
+     名前を先に見せ、長い会社は右で2行に折り返す。2行になったものだけ .w を付けて行の中央に置く */
+  function fitList(root = list) {
+    const els = [...root.querySelectorAll('.it .nm, .it .co, .sh > :first-child, .go > .v2')];
+    els.forEach(el => el.classList.remove('w', 's'));
+    els.map(el => el.getClientRects().length && el.offsetHeight > parseFloat(getComputedStyle(el).fontSize) * 2.2).forEach((two, i) => els[i].classList.toggle('w', !!two));
+    // 2行でも入らない名前は、字を一段小さく
+    els.filter(el => el.matches('.nm.w') && el.scrollHeight > el.clientHeight + 2).forEach(el => el.classList.add('s'));
+  }
+
+  /* ---------- 長い名前・会社・部署(詳細の見出し) ----------
+     名前は1行に入るまで字を小さくする(小さくなりすぎるなら2行)。会社・部署・役職は1つの行に2行まで、
+     3行なら行の間をつめて上の余白も使い、1つの行に収める(下の住所を見せるため)。それでも入らないときは見出しの行を 40 ふやし、下の行の数を同じだけへらす(線の高さは左とそろったまま) */
+  function fitHead() {
+    const nm = pgR.querySelector('.who div.nmb');
+    if (nm) {
+      nm.classList.remove('w'); nm.style.fontSize = '';
+      if (nm.scrollWidth > nm.clientWidth) {
+        let px = Math.floor(parseFloat(getComputedStyle(nm).fontSize) * nm.clientWidth / nm.scrollWidth);
+        nm.style.fontSize = px + 'px';
+        if (px >= 17 && nm.scrollWidth > nm.clientWidth) nm.style.fontSize = --px + 'px';
+        if (px < 17) { nm.style.fontSize = ''; nm.classList.add('w'); }
+      }
+    }
+    const r0 = pgR.querySelector('.r0.org');
+    pgR.style.removeProperty('--n');
+    if (!r0) return;
+    r0.classList.remove('m', 'm3'); r0.style.cssText = '';
+    const sp = r0.firstElementChild;
+    sp.style.marginTop = '';
+    if (sp.scrollWidth <= sp.clientWidth) return;
+    r0.classList.add('m');
+    if (sp.offsetHeight > 34) {
+      r0.classList.add('m3');
+      if (sp.offsetHeight <= 44) { r0.style.paddingTop = '0'; sp.style.marginTop = 36 - sp.offsetHeight + 'px'; return; }
+      r0.classList.remove('m3');
+    }
+    const h = sp.offsetHeight, k = Math.ceil((h + 6) / 40);
+    r0.style.height = k * 40 + 'px';
+    r0.style.paddingTop = (k * 40 - h) / 2 + 'px';
+    if (k > 1) pgR.style.setProperty('--n', Math.max(2, N - k + 1));
+  }
+
   /* ---------- 長い文字の行(wr) ----------
-     住所などは幅で折り返して下の行へ続ける。行は 40 ずつなので、書く欄も 40 ずつ伸ばし、
-     ふえた分だけ下の空き行を減らす(へったら足す)。線の高さは左のページとそろったまま */
+     住所などは幅で折り返して全部見せる。1つの行(40)に2行まで入れ、入らなければ行を 40 ずつふやす。
+     書く欄は 40 ずつ伸ばす。ふえた分だけ下の空き行を減らす(へったら足す)。線の高さは左のページとそろったまま */
   function grow(ta) {
     ta.style.height = '40px';
     ta.style.height = Math.max(1, Math.round(ta.scrollHeight / 40)) * 40 + 'px';
   }
   function fitRows() {
+    fitHead();
     const box = pgR.querySelector('.rows');
-    if (!box || !box.querySelector('.wr')) return;
+    if (!box) return;
+    fitList(box);
+    const meta = box.querySelector('.meta'), pl = box.querySelector('.pl');
+    if (pl) { meta.classList.remove('tight'); meta.classList.toggle('tight', pl.scrollWidth > pl.clientWidth); }
     box.querySelectorAll('textarea.wr').forEach(grow);
-    const want = N * 40;
+    box.querySelectorAll('.row.wr:not(.e)').forEach(r => {
+      r.classList.remove('m'); r.style.cssText = '';
+      const v = r.querySelector('.fv, .v2');
+      if (!v || v.offsetHeight <= 41) return;
+      r.classList.add('m');
+      const k = Math.ceil((v.offsetHeight + 6) / 40);
+      r.style.height = k * 40 + 'px';
+      r.style.paddingTop = (k * 40 - v.offsetHeight) / 2 + 'px';
+    });
+    const want = box.clientHeight;
     let h = [...box.children].reduce((a, c) => a + c.offsetHeight, 0);
     for (let b = box.querySelectorAll(':scope > .row.blank'), i = b.length - 1; h > want && i >= 0; i--, h -= 40) b[i].remove();
     for (; h + 40 <= want; h += 40) box.insertAdjacentHTML('beforeend', '<div class="row blank" aria-hidden="true"></div>');
+    markMore();
+  }
+  // 下に続きがあるときだけ、右の余白に小さなつまみを出す(今どこを見ているか)
+  function markMore() {
+    const box = pgR.querySelector('.rows'), sl = pgR.querySelector('.sl');
+    if (!box || !sl) return;
+    const h = box.clientHeight, more = box.scrollHeight - h;
+    sl.hidden = more <= 1;
+    if (sl.hidden) return;
+    sl.style.top = box.offsetTop + 'px'; sl.style.height = h + 'px';
+    sl.firstElementChild.style.top = 8 + Math.min(1, Math.max(0, box.scrollTop / more)) * (h - 34) + 'px';
   }
 
   async function fillInfo() {
@@ -338,6 +406,7 @@
     qIn.addEventListener('keydown', e => { if (e.key === 'Enter') qIn.blur(); });
     qIn.closest('form') && qIn.closest('form').addEventListener('submit', e => e.preventDefault());
     list.addEventListener('scroll', () => requestAnimationFrame(markKana), { passive: true });
+    pgR.addEventListener('scroll', () => requestAnimationFrame(markMore), { passive: true, capture: true });
     // 折り返す欄: 改行は入れない(Enter で閉じる・貼り付けた改行は空白に)
     pgR.addEventListener('input', e => {
       const ta = e.target;
@@ -361,12 +430,12 @@
     // iPhone では、起動中や裏にいる間に大きさが変わっても resize が来ないことがある(高さ 0 のときの「3行」のまま残る)。
     // そこで、ページの枠そのものの大きさの変化(ResizeObserver)と、前に戻ったときにも決め直す
     let rt;
-    const relayout = () => { clearTimeout(rt); rt = setTimeout(() => { const m = S.mode; if (layout() || m !== S.mode) render(); }, 120); };
+    const relayout = () => { clearTimeout(rt); rt = setTimeout(() => { const m = S.mode; if (layout() || m !== S.mode) render(); else { fitList(); fitRows(); } }, 120); };
     addEventListener('resize', relayout);
     addEventListener('pageshow', relayout);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) relayout(); });
     if (window.ResizeObserver) new ResizeObserver(relayout).observe(app.querySelector('.stage'));
-    if (document.fonts) document.fonts.ready.then(() => { markKana(); fitRows(); }); // 字の形が決まると折り返しが変わる
+    if (document.fonts) document.fonts.ready.then(() => { fitList(); markKana(); fitRows(); }); // 字の形が決まると折り返しが変わる
     keepFresh();
     window.__meishiReady = true;
   }

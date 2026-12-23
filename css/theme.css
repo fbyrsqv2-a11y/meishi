@@ -54,9 +54,50 @@
 .big-card { background: rgba(233, 231, 226, .97); }
 /* 長い文字の行: 等幅のラベルと中身の字は字の下の線の位置が違い、そろえると行が 41 になる。ラベルの行の高さを少し小さくして 40 に収める */
 .row.wr:not(.e) > .fl { line-height: 36px; }
-/* 閉じた画面の名刺の横: 会った日の場所が入りきらないときは次の行へ(メモが2行でも枠の中に収まるよう、間を少しつめる) */
-.single .fx { flex-wrap: wrap; row-gap: 0; }
+
+/* ---------- 長い名称を切らずに見せる(開いた画面・閉じた画面とも同じ) ---------- */
+.ph { display: inline-block; max-width: 100%; }
+/* 住所など: 1つの行に2行まで。3行からは行を 40 ずつふやし、線は下の端だけに引く(高さは app.js の fitRows) */
+.row.wr.m { background-size: 100% 100%; background-image: linear-gradient(to top, var(--rule) var(--hl), transparent var(--hl)); }
+.row.wr.m > * { top: 0; }
+.row.wr.m > :not(.lk) { line-height: 17px; }
+/* 会社・部署・役職 */
+.r0.org.m { white-space: normal; }
+.r0.org.m > span { line-height: 16px; overflow-wrap: anywhere; }
+.r0.org.m3 { overflow: visible; }
+.r0.org.m3 > span { line-height: 14px; }
+.r0.org.m3 .sub { font-size: 11px; vertical-align: top; }
+.r0.org.m .sep { display: none; }
+.r0.org.m .sub { margin-right: 10px; }
+.who .nmb.w { font-size: 15px; line-height: 16px; white-space: normal; overflow-wrap: anywhere; }
+/* 一覧: 名前が先。長い会社は右で2行に */
+.it .nm, .it .co, .sh > :first-child, .go > .v2 { white-space: normal; overflow-wrap: anywhere; }
+.it .nm { flex: 0 0 auto; max-width: 60%; }
+.single .it .nm { max-width: 52%; }
+.it.solo .nm { max-width: calc(100% - 20px); }
+.it .co { text-align: right; }
+.sh > :first-child { min-width: 0; }
+.go > .v2:not(.mu) { flex: 0 0 auto; max-width: 52%; }
+.go > .v2:only-child, .go > .v2:first-child { max-width: 90%; }
+.row > .w { align-self: center; margin-top: -12px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.nm.w, .v2.w { line-height: 17px; }
+.it .nm.w.s { font-size: 12px; line-height: 15px; max-width: 60%; }
+.co.w, .sh > .w { line-height: 14px; }
+.who .nmb.w { margin-top: 2px; }
+/* 会った日の場所: 入りきらないときは次の行へ。それでも長いときは、日付を見出しの横に上げて場所を2行に */
+.fx { flex-wrap: wrap; row-gap: 0; }
+.fx .pl { min-width: 0; max-width: 100%; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 .single .meta { gap: 6px; }
+.meta.tight { gap: 6px; }
+.meta.tight > :first-child { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+.meta.tight .fx { display: contents; }
+.meta.tight .pl { flex: 0 0 100%; margin-top: 2px; white-space: normal; line-height: 15px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.meta.tight .memo { line-height: 17px; }
+/* 下に続きがある印: 五十音の目次と同じ形の、小さな溝とつまみ */
+.sl { position: absolute; right: 5px; width: 10px; pointer-events: none; }
+.spread .sl { right: 9px; }
+.sl::before { content: ''; position: absolute; left: 4px; top: 8px; bottom: 8px; width: 1.5px; background: var(--g3); }
+.sl i { position: absolute; left: 0; width: 10px; height: 18px; border-radius: 3px; background: linear-gradient(var(--paper), var(--paper)) center / 6px 1.5px no-repeat, var(--ink); }
 
 /* ---------- D4: 五十音の目次はフェーダー(縦の溝とつまみ) ---------- */
 .kx button { color: var(--g3); position: relative; padding-left: 15px; }

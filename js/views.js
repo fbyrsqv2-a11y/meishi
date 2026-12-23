@@ -5,6 +5,8 @@ M.views = (function () {
   const row = (label, value, cls = '') => `<div class="row ${cls}"><span class="fl">${label}</span>${value}</div>`;
   const blank = k => Array.from({ length: Math.max(0, k) }, () => '<div class="row blank" aria-hidden="true"></div>').join('');
   const fv = (v, num) => v ? `<span class="fv${num ? ' bc' : ''}">${e(v)}</span>` : '<span class="fv none">なし</span>';
+  // 折り返すとき、建物や会社の名称が途中で切れにくいよう、空白で区切ったまとまりごとに次の行へ送る
+  const ph = v => String(v || '').split(/(\s+)/).map((x, i) => i % 2 || !x ? x : `<span class="ph">${e(x)}</span>`).join('');
   const ab = (icon, text, attrs, black) => `<${attrs.startsWith('href') ? 'a class="ab btn"' : 'button class="ab"'} ${attrs}><span class="ci${black ? ' k' : ''}">${icon}</span>${text}</${attrs.startsWith('href') ? 'a' : 'button'}>`;
   // 長い文字を書く欄: 幅で折り返して下の行へ続ける(高さは app.js が 40 ずつ合わせる。改行は入れない)
   const area = (f, ph, v, attrs = '') => `<textarea class="ed wr" data-f="${f}" rows="1" placeholder="${ph}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"${attrs}>${e(v)}</textarea>`;
@@ -52,7 +54,7 @@ M.views = (function () {
     const heads = S.group !== 'kana'; // 会った日・会社ごとは見出しの行を入れる(五十音は左端の目次)
     return gs.map(g => {
       const h = heads && g.head ? `<div class="row sh" aria-hidden="false"><span>${e(g.head)}</span><span class="bc" style="margin-left:auto">${g.people.length}</span></div>` : '';
-      return h + g.people.map((p, j) => `<button class="row it${S.sel === p.id ? ' on' : ''}" data-act="pick" data-id="${e(p.id)}"${S.group === 'kana' ? ` data-g="${M.gyou(p.kana || p.name)}"` : ''}>`
+      return h + g.people.map((p, j) => `<button class="row it${S.sel === p.id ? ' on' : ''}${p.name && p.company ? '' : ' solo'}" data-act="pick" data-id="${e(p.id)}"${S.group === 'kana' ? ` data-g="${M.gyou(p.kana || p.name)}"` : ''}>`
         + `<span class="nm">${e(p.name || p.company || '(名前なし)')}</span>${p.contact !== 'done' ? '<span class="dot" title="連絡先に未登録"></span>' : ''}`
         + `<span class="co">${e(p.name ? p.company : '')}</span></button>`).join('');
     }).join('');
@@ -73,26 +75,28 @@ M.views = (function () {
   function detail(S, p, n) {
     const met = M.data.lastMet(p);
     const more = (p.met || []).length > 1 ? `<span class="mu" style="font-size:10.5px">ほか ${p.met.length - 1} 回</span>` : '';
-    const sub = [p.dept, p.title].filter(Boolean).map(e).join(' ・ ');
+    const org = (p.company ? ph(p.company) : '') + [p.dept, p.title].filter(Boolean).map(x => ` <span class="ph sub"><span class="sep">・ </span>${e(x)}</span>`).join('');
     const tel = M.digits(p.tel || p.mobile);
     const fields = [['電話', p.tel, 1, 'tel'], ['携帯', p.mobile, 1, 'tel'], ['FAX', p.fax, 1], ['メール', p.email, 0, 'mailto'], ['住所', [p.zip && '〒' + p.zip, p.addr].filter(Boolean).join(' '), 0], ['URL', p.url, 0]];
-    // 電話番号のほかは、長いと次の行へ続ける(wr)
+    // 電話番号のほかは、長いと折り返して全部見せる(wr。1つの行に2行まで。app.js の fitRows)
     const rows = fields.map(([l, v, num, link]) => {
       if (v && link === 'tel') return row(l, `<a class="fv bc" href="tel:${M.digits(v)}">${e(v)}</a>`);
       if (v && link === 'mailto') return row(l, `<a class="fv" href="mailto:${e(v)}">${e(v)}</a>`, 'wr');
+      // 住所: 郵便番号と町名・番地は続けて流し、そのあと(建物の名称・階)はまとまりごとに送る
+      if (v && l === '住所') { const [, head, rest] = v.match(/^((?:〒\S*\s+)?\S+)([^]*)$/); return row(l, `<span class="fv">${e(head)}${ph(rest)}</span>`, 'wr'); }
       return row(l, fv(v, num), num ? '' : 'wr');
     }).join('');
     return `<div class="hd">
   <div class="top">${back(S)}${status(p)}<button class="end" data-act="edit">編集</button></div>
   <div class="who"><div class="kn">${e(p.kana || ' ')}${p.kana && p.kanaGuess ? '<span class="tag">推定</span>' : ''}</div><div class="nmb">${e(p.name || p.company || '(名前なし)')}</div></div>
 </div>
-<div class="r0"><span style="overflow:hidden; text-overflow:ellipsis">${e(p.company || '')}${sub ? `<span class="sub"> ・ ${sub}</span>` : ''}</span></div>
+<div class="r0 org"><span>${org}</span></div>
 <div class="rows">
   <div class="cb">
     <div class="card"><button data-act="zoom" aria-label="名刺を大きく見る" style="display:block">${p.img ? `<img class="pic" data-img="${e(p.id)}" alt="${e(p.name)}さんの名刺">` : '<span class="pic none">名刺の絵なし</span>'}</button>
       <div class="sd"><button class="${S.backSide ? '' : 'on'}" data-act="side" data-v="f">表</button><button class="${S.backSide ? 'on' : ''}" data-act="side" data-v="b"${p.back ? '' : ' disabled'}>裏</button></div></div>
     <div class="meta">
-      <div><div class="fl">会った日</div><div class="fx">${met.date || met.place ? `<span class="bc">${M.dot(met.date)}</span><span>${e(met.place)}</span>${more}` : '<span class="mu" style="font-size:12px">なし</span>'}</div></div>
+      <div><div class="fl">会った日</div><div class="fx">${met.date || met.place ? `<span class="bc">${M.dot(met.date)}</span><span class="pl">${e(met.place)}</span>${more}` : '<span class="mu" style="font-size:12px">なし</span>'}</div></div>
       <div><div class="fl">メモ</div><div class="memo${p.note ? '' : ' mu'}">${p.note ? e(p.note) : 'なし(編集で書ける)'}</div></div>
     </div>
   </div>
@@ -161,14 +165,14 @@ M.views = (function () {
     const at = pl.at && !isNaN(Date.parse(pl.at)) ? (d => `${M.dot(M.ymd(d))} ${M.pad(d.getHours())}:${M.pad(d.getMinutes())}`)(new Date(pl.at)) : '';
     const out = [];
     out.push(row('新しい人', `<span class="n">${pl.fresh.length}</span><span class="v2" style="margin-left:6px">人</span>`));
-    if (pl.fresh.length) out.push(row('', `<span class="v2 mu">${names(pl.fresh)}</span>`));
+    if (pl.fresh.length) out.push(row('', `<span class="v2 mu">${names(pl.fresh)}</span>`, 'wr'));
     out.push(row('登録ずみ', `<span class="n">${pl.known.length}</span><span class="v2" style="margin-left:6px">人${pl.known.length ? ' — 新しい内容にする' : ''}</span>`));
     pl.known.forEach(i => {
       const c = i.changes.filter(x => x.f !== 'note');
       const txt = c.length
         ? c.slice(0, 2).map(x => `<span class="mu">${M.LABEL[x.f]}</span> ${x.from ? `<s>${e(x.from)}</s> → ` : ''}${e(x.to)}`).join('、') + (c.length > 2 ? ` ほか ${c.length - 2}` : '')
         : '<span class="mu">変わった所なし(会った日だけ足す)</span>';
-      out.push(row('', `<span class="v2">${e(i.match.name)} ${txt}</span>`));
+      out.push(row('', `<span class="v2">${e(i.match.name)} ${txt}</span>`, 'wr'));
     });
     const twice = pl.items.length - pl.fresh.length - pl.known.length;
     if (twice > 0) out.push(row('重なり', `<span class="n">${twice}</span><span class="v2" style="margin-left:6px">枚 — 同じ人の名刺をまとめる</span>`));
@@ -191,7 +195,7 @@ M.views = (function () {
     const out = [
       row('<span class="stepn">1</span>', '<span class="v2">「連絡先に入れる」を押す</span>'),
       row('<span class="stepn">2</span>', '<span class="v2">「連絡先」→「すべての連絡先を追加」</span>'),
-      row('<span class="stepn">3</span>', '<span class="v2">戻って「入れた」(赤い点が消える)</span>'),
+      row('<span class="stepn">3</span>', '<span class="v2">戻って「入れた」(オレンジの点が消える)</span>'),
       row('', '<span class="lb">うまくいかないとき</span><button class="lk" data-act="vcfopen">開いて入れる</button>')
     ];
     list.forEach(p => out.push(`<button class="row go" data-act="pick" data-id="${e(p.id)}"><span class="fl"></span><span class="v2">${e(p.name || p.company)}</span><span class="v2 mu" style="margin-left:10px">${e(p.company || '')}</span>${p.contact === 'changed' ? '<span class="ar red">入れ直す</span>' : ''}</button>`));
