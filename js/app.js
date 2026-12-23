@@ -12,7 +12,7 @@
 
   /* ---------- 画面の大きさ ----------
      横幅 760 以上の横長 = 開いた画面(見開き)、それ以外 = 閉じた画面(1ページ)
-     行は 40 ずつ。あまりは上下の余白に分けて、左右のページの線の高さをそろえる */
+     行は 40 ずつで、入るだけ入れる。上の余白は 10 以上。あまりは上下に分け、左右のページの線の高さをそろえる */
   const screenSize = () => [document.documentElement.clientWidth, document.documentElement.clientHeight];
   function layout() {
     const [w, h] = screenSize();
@@ -23,17 +23,17 @@
     const q = qIn.closest('.q'), home = pgL.querySelector(S.mode === 'single' ? '.hd .top' : '.bb');
     if (q.parentElement !== home) home.prepend(q);
     const ph = pgL.clientHeight;
-    const fixed = 88 + 40 + 64;
+    const fixed = 88 + 40 + 64, top = 10;
     let n, pt, pb;
     if (S.mode === 'spread') {
-      const avail = ph - fixed - 48;
+      const avail = ph - fixed - top;
       n = Math.max(3, Math.floor(avail / 40));
       const extra = Math.max(0, avail - n * 40);
-      pt = 24 + Math.floor(extra / 2); pb = 24 + extra - Math.floor(extra / 2);
+      pb = Math.floor(extra / 2); pt = top + extra - pb;
     } else {
-      const avail = ph - fixed - 24;
+      const avail = ph - fixed - top;
       n = Math.max(3, Math.floor(avail / 40));
-      pt = 24 + Math.max(0, avail - n * 40); pb = 0;
+      pt = top + Math.max(0, avail - n * 40); pb = 0;
     }
     app.style.setProperty('--n', n);
     app.style.setProperty('--pt', pt + 'px');

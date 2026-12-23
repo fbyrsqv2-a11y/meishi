@@ -36,7 +36,8 @@ input::placeholder, textarea::placeholder { color: var(--g2); opacity: 1; }
 /* ---------- 画面の骨組み ---------- */
 #app {
   position: absolute; inset: 0; display: flex; flex-direction: column;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  /* 下: ホームバーの帯(iPhone は 34)に 10 だけかける。下のバー(64)のボタン(44)は上下に 10 ずつあくので、ボタンは帯にかからない */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) max(10px, calc(env(safe-area-inset-bottom) - 10px)) env(safe-area-inset-left);
 }
 .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
 .track { position: absolute; inset: 0; display: flex; }
@@ -46,9 +47,9 @@ input::placeholder, textarea::placeholder { color: var(--g2); opacity: 1; }
 .fold, .ntab { display: none; }
 
 /* 開いた画面 = 見開き */
-.spread .track { padding: 10px; gap: 3px; }
+.spread .track { padding: 0 10px; gap: 3px; }
 .spread .pg { flex: 1; }
-.spread .fold { display: block; position: absolute; left: 50%; top: 40px; bottom: 40px; border-left: .5px solid var(--fold); }
+.spread .fold { display: block; position: absolute; left: 50%; top: 20px; bottom: 20px; border-left: .5px solid var(--fold); }
 
 /* 閉じた画面 = 1ページ(一覧 ⇄ 詳細)+ 下のタブ */
 .single .track { width: 200%; transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
@@ -57,11 +58,11 @@ input::placeholder, textarea::placeholder { color: var(--g2); opacity: 1; }
 .single .R { padding: var(--pt) 20px 0 20px; }
 .single.side-R .track { transform: translateX(-50%); }
 .single .ntab {
-  display: flex; height: 54px; flex-shrink: 0; margin: 0 20px 0 var(--lx); align-items: center; justify-content: space-between;
+  display: flex; height: 48px; flex-shrink: 0; margin: 0 20px 0 var(--lx); align-items: center; justify-content: space-between;
   border-top: .5px solid var(--ink); font-size: 11.5px; color: var(--g2);
 }
 .single.side-R .ntab { margin-left: 20px; }
-.ntab button { height: 54px; display: flex; align-items: center; gap: 6px; padding: 0 4px; }
+.ntab button { height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 4px; }
 .ntab button.on { color: var(--ink); }
 .ntab button.on::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--ink); }
 
@@ -116,7 +117,7 @@ input::placeholder, textarea::placeholder { color: var(--g2); opacity: 1; }
 .spread .L .bb .imp .ci, .spread .L .bb .cam .cl { display: none; }
 .spread .L .bb .cam { flex: 0 0 auto; }
 .single .L .hd .top .lb, .single .L .hd .top .end { display: none; }
-.single .L .hd .top .q { height: 32px; margin-top: -14px; border-bottom: .5px solid var(--g2); }
+.single .L .hd .top .q { height: 32px; margin-top: -8px; border-bottom: .5px solid var(--g2); }
 .single .L .hd .top .q input, .single .L .hd .top .q .clr { height: 32px; }
 
 /* 丸いボタン */

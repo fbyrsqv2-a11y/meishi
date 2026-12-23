@@ -87,8 +87,7 @@
 /* 会った日の場所: 入りきらないときは次の行へ。それでも長いときは、日付を見出しの横に上げて場所を2行に */
 .fx { flex-wrap: wrap; row-gap: 0; }
 .fx .pl { min-width: 0; max-width: 100%; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
-.single .meta { gap: 6px; }
-.meta.tight { gap: 6px; }
+.meta { gap: 6px; }
 .meta.tight > :first-child { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
 .meta.tight .fx { display: contents; }
 .meta.tight .pl { flex: 0 0 100%; margin-top: 2px; white-space: normal; line-height: 15px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
@@ -127,3 +126,6 @@
 .pg.L .hd .top #lbl { visibility: hidden; }
 /* 直す画面: 数字の欄の空のときの字は、ふつうの字で */
 .ed.bc::placeholder { font-family: var(--jp); font-weight: 400; }
+/* 開いた画面の下のボタン: 実機の幅(1ページ 350)だと最後の字がはみ出すので、閉じた画面と同じく字に合わせた幅に */
+.spread .R .bb { gap: 8px; }
+.spread .R .ab { flex: 1 1 auto; gap: 6px; }
