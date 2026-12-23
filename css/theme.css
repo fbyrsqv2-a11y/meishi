@@ -49,8 +49,8 @@
 .card .sd button.on::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--dot1); margin-right: 5px; vertical-align: 1px; }
 /* 下のタブ(閉じた画面) */
 .single .ntab { border-top: 1.5px solid var(--ink); font-size: 11px; color: var(--g2); }
-.ntab button.on::before { width: 6px; height: 6px; background: var(--dot1); }
-.single .L .hd .top .q { border-bottom: 1px solid var(--g3); }
+.ntab button.on:not(.bk)::before { width: 6px; height: 6px; background: var(--dot1); }
+.L .hd .top .q { border-bottom: 1px solid var(--g3); }
 .big-card { background: rgba(233, 231, 226, .97); }
 /* 長い文字の行: 等幅のラベルと中身の字は字の下の線の位置が違い、そろえると行が 41 になる。ラベルの行の高さを少し小さくして 40 に収める */
 .row.wr:not(.e) > .fl { line-height: 36px; }
@@ -117,13 +117,18 @@
 .spread .grp .op .cap, .single .grp .op button:not(.on) { display: none; }
 .single .grp .op button.on { pointer-events: none; }
 
-/* ---------- D3: 左の端に「名刺」を太い縦書きで。横に小さな副題、下にオレンジと黄色の点 ---------- */
-.vt { position: absolute; left: 9px; top: calc(var(--pt) - 2px); display: flex; gap: 3px; align-items: flex-start; pointer-events: none; }
-.vt .s { writing-mode: vertical-rl; font-family: var(--lab); font-size: 9px; letter-spacing: .12em; color: var(--g1); line-height: 1; padding-top: 2px; }
+/* ---------- D3: 左の端に「名刺」を太い縦書きで。下にオレンジと黄色の点 ----------
+   横は五十音のフェーダー(つまみの左の端〜字の右の端)の真ん中、縦は大きな数字の上の端にそろえる */
+.vt { position: absolute; left: 12px; top: calc(var(--pt) + 38px); pointer-events: none; }
 .vt .t { display: flex; flex-direction: column; align-items: center; }
 .vt .t span { writing-mode: vertical-rl; font-family: var(--nmf); font-weight: 900; font-size: 25px; letter-spacing: .1em; line-height: 1; color: var(--ink); }
 .vt .t::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--dot1); margin-top: 8px; box-shadow: 0 12px 0 var(--dot2); }
-.pg.L .hd .top #lbl { visibility: hidden; }
+/* 編集: 名前の横の小さなパッド(左のページの並びのつまみと同じ高さ) */
+.who { position: relative; }
+.who.ed1 { padding-right: 74px; }
+.eb { position: absolute; right: 0; bottom: 3px; display: flex; align-items: center; gap: 9px; font-family: var(--lab); font-size: 11px; white-space: nowrap; }
+.eb .pd { width: 30px; height: 30px; border-radius: 9px; background: var(--pad); color: var(--pad-ink); box-shadow: 0 0 0 4px var(--plate); display: flex; align-items: center; justify-content: center; }
+.eb::before { content: ''; position: absolute; inset: -9px; } /* 押せる広さ */
 /* 直す画面: 数字の欄の空のときの字は、ふつうの字で */
 .ed.bc::placeholder { font-family: var(--jp); font-weight: 400; }
 /* 開いた画面の下のボタン: 実機の幅(1ページ 350)だと最後の字がはみ出すので、閉じた画面と同じく字に合わせた幅に */

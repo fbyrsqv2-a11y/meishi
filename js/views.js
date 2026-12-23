@@ -10,24 +10,23 @@ M.views = (function () {
   const ab = (icon, text, attrs, black) => `<${attrs.startsWith('href') ? 'a class="ab btn"' : 'button class="ab"'} ${attrs}><span class="ci${black ? ' k' : ''}">${icon}</span>${text}</${attrs.startsWith('href') ? 'a' : 'button'}>`;
   // 長い文字を書く欄: 幅で折り返して下の行へ続ける(高さは app.js が 40 ずつ合わせる。改行は入れない)
   const area = (f, ph, v, attrs = '') => `<textarea class="ed wr" data-f="${f}" rows="1" placeholder="${ph}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"${attrs}>${e(v)}</textarea>`;
-  const back = S => S.mode === 'single' ? `<button class="end0 tx" data-act="back" style="padding:6px 10px 6px 0; margin:-6px 0; display:flex; align-items:center; gap:2px">${I.back}名刺</button>` : '';
 
   // ---------- 左のページ ----------
   function left() {
     return `<div class="hd">
-  <div class="top"><span class="lb" id="lbl">名刺</span><button class="end" data-act="settings">設定</button></div>
+  <div class="top"><label class="q">${I.search}<input id="q" type="search" placeholder="名前・会社・電話番号" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="さがす"><button class="clr" data-act="clr" hidden aria-label="消す">${I.x}</button></label></div>
   <div class="big"><div style="display:flex; align-items:flex-end; min-width:0"><span class="num" id="cnt">0</span><span class="unit" id="cntu"></span></div>
     <div class="grp" id="grp" aria-label="並び"></div></div>
 </div>
 <div class="r0" id="tabs" role="tablist"></div>
 <div class="rows" id="list"></div>
 <div class="bb">
-  <label class="q">${I.search}<input id="q" type="search" placeholder="名前・会社・電話番号" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="さがす"><button class="clr" data-act="clr" hidden aria-label="消す">${I.x}</button></label>
-  <button class="ab imp" data-act="import"><span class="ci">${I.import}</span>取り込む</button>
-  <a class="ab btn cam" id="cam" href="#" target="_blank" rel="noopener" aria-label="撮る(読み取りページを開く)"><span class="ci k">${I.cam}</span><span class="cl">撮る</span></a>
+  <button class="ab" data-act="import"><span class="ci">${I.import}</span>取り込む</button>
+  <a class="ab btn" id="cam" href="#" target="_blank" rel="noopener" aria-label="撮る(読み取りページを開く)"><span class="ci k">${I.cam}</span>撮る</a>
+  <button class="ab sets" data-act="settings"><span class="ci">${I.gear}</span>設定</button>
 </div>
 <nav class="kx" id="kx" aria-label="五十音で飛ぶ"></nav>
-<div class="vt" aria-hidden="true"><span class="s">撮って渡して取り込む</span><span class="t"><span>名刺</span></span></div>`;
+<div class="vt" aria-hidden="true"><span class="t"><span>名刺</span></span></div>`;
   }
 
   function tabs(S, todo) {
@@ -44,7 +43,7 @@ M.views = (function () {
   }
 
   function list(S, gs, total) {
-    if (!total) return `<div class="empty">まだ名刺がありません。<br>${S.mode === 'single' ? '下の「撮る」' : '右下のカメラのボタン'}から読み取りページを開いて名刺を撮り、<br>「取り込む」で入れます。</div>`;
+    if (!total) return `<div class="empty">まだ名刺がありません。<br>下の「撮る」から読み取りページを開いて名刺を撮り、<br>「取り込む」で入れます。</div>`;
     const n = gs.reduce((a, g) => a + g.people.length, 0);
     if (!n) {
       if (S.q) return `<div class="empty">「${e(S.q)}」は見つかりませんでした</div>`;
@@ -87,8 +86,8 @@ M.views = (function () {
       return row(l, fv(v, num), num ? '' : 'wr');
     }).join('');
     return `<div class="hd">
-  <div class="top">${back(S)}${status(p)}<button class="end" data-act="edit">編集</button></div>
-  <div class="who"><div class="kn">${e(p.kana || ' ')}${p.kana && p.kanaGuess ? '<span class="tag">推定</span>' : ''}</div><div class="nmb">${e(p.name || p.company || '(名前なし)')}</div></div>
+  <div class="top">${status(p)}</div>
+  <div class="who ed1"><button class="eb" data-act="edit"><span class="pd">${I.pen}</span>編集</button><div class="kn">${e(p.kana || ' ')}${p.kana && p.kanaGuess ? '<span class="tag">推定</span>' : ''}</div><div class="nmb">${e(p.name || p.company || '(名前なし)')}</div></div>
 </div>
 <div class="r0 org"><span>${org}</span></div>
 <div class="rows">
@@ -123,7 +122,7 @@ M.views = (function () {
       row('メモ', area('note', '会ったときのこと', p.note || ''), 'e wr')
     ].join('');
     return `<div class="hd">
-  <div class="top"><span class="st">押して直す</span><button class="end" data-act="cancel">やめる</button></div>
+  <div class="top"><span class="st">押して直す</span></div>
   <div class="who"><input class="ed kn" data-f="kana" value="${e(p.kana || '')}" placeholder="ふりがな" autocomplete="off"><input class="ed nm" data-f="name" value="${e(p.name || '')}" placeholder="名前" autocomplete="off"></div>
 </div>
 <div class="r0"><input class="ed" data-f="company" value="${e(p.company || '')}" placeholder="会社" style="flex:1"></div>
@@ -138,7 +137,7 @@ M.views = (function () {
   function importAsk(S, n) {
     const err = S.imp.err ? row('', `<span class="v2 err">${e(S.imp.err)}</span>`) : '';
     return `<div class="hd">
-  <div class="top">${back(S)}<span class="lb">読み取りページから</span><button class="end" data-act="close">やめる</button></div>
+  <div class="top"><span class="lb">読み取りページから</span></div>
   <div class="who"><div class="kn">「渡す」を押したあとに</div><div class="nmb">名刺を取り込む</div></div>
 </div>
 <div class="r0"><span>貼り付けると、取り込む前に中身を見られます</span></div>
@@ -155,6 +154,7 @@ M.views = (function () {
 <div class="bb">
   ${ab(I.paste, 'ペースト', 'data-act="paste"', 1)}
   ${ab(I.file, 'ファイルを選ぶ', 'data-act="pickfile"')}
+  ${ab(I.x, 'やめる', 'data-act="close"')}
   <input type="file" id="impfile" accept=".json,application/json,text/plain" hidden>
 </div>`;
   }
@@ -180,7 +180,7 @@ M.views = (function () {
     out.push(row('会った日', pl.when.date || pl.when.place ? `<span class="fv bc">${M.dot(pl.when.date)}</span><span class="v2">${e(pl.when.place)}</span>` : '<span class="v2 mu">なし</span>'));
     out.push(row('連絡先', '<span class="v2">取り込んだあと「連絡先に未登録」から入れる</span>'));
     return `<div class="hd">
-  <div class="top">${back(S)}<span class="lb">貼り付けた中身</span><button class="end" data-act="close">やめる</button></div>
+  <div class="top"><span class="lb">貼り付けた中身</span></div>
   <div class="big"><div style="display:flex; align-items:flex-end"><span class="num">${pl.items.length}</span><span class="unit">枚を取り込みます</span></div></div>
 </div>
 <div class="r0"><span>Claude の読み取りから${at ? `<span class="sub"> ・ ${at}</span>` : ''}</span></div>
@@ -200,7 +200,7 @@ M.views = (function () {
     ];
     list.forEach(p => out.push(`<button class="row go" data-act="pick" data-id="${e(p.id)}"><span class="fl"></span><span class="v2">${e(p.name || p.company)}</span><span class="v2 mu" style="margin-left:10px">${e(p.company || '')}</span>${p.contact === 'changed' ? '<span class="ar red">入れ直す</span>' : ''}</button>`));
     return `<div class="hd">
-  <div class="top">${back(S)}<span class="lb">iPhone の連絡先へ</span></div>
+  <div class="top"><span class="lb">iPhone の連絡先へ</span></div>
   <div class="big"><div style="display:flex; align-items:flex-end"><span class="num">${list.length}</span><span class="unit">人が連絡先に未登録</span></div></div>
 </div>
 <div class="r0"><span>連絡先に入れると、着信で名前が出ます</span></div>
@@ -216,7 +216,7 @@ M.views = (function () {
     // 見出しの欄を広くとり(.set)、説明が長いときは次の行へ続ける(wr)
     const out = [
       row('読み取り', area('reader', 'https://claude.ai/artifact/…', st.reader, ' id="reader" inputmode="url" style="font-size:11px"'), 'e wr'),
-      row('', `<span class="v2 mu">${S.mode === 'single' ? '一覧の下の「撮る」' : '一覧の右下のカメラのボタン'}で開くページ</span>`, 'wr'),
+      row('', `<span class="v2 mu">一覧の下の「撮る」で開くページ</span>`, 'wr'),
       row('バックアップ', '<span class="v2">名刺と絵をファイルに</span><button class="lk" data-act="backup">書き出す</button><button class="lk" data-act="restore">読み込む</button>', 'wr'),
       row('見本', '<span class="v2">架空の名刺 9 枚で試す</span><button class="lk" data-act="sample">入れる</button><button class="lk" data-act="unsample">消す</button>', 'wr'),
       row('全部消す', `<span class="v2 mu">${S.wipeArm ? '' : '先にバックアップを'}</span><button class="lk${S.wipeArm ? ' red' : ''}" data-act="wipe">${S.wipeArm ? 'もう一度押すと全部消えます' : '消す'}</button>`, 'wr'),
@@ -224,7 +224,7 @@ M.views = (function () {
       row('この版', `<span class="fv bc">${M.VERSION}</span>`)
     ];
     return `<div class="hd">
-  <div class="top">${back(S)}<span class="lb">名刺 ${M.VERSION}</span><button class="end" data-act="close">閉じる</button></div>
+  <div class="top"><span class="lb">名刺 ${M.VERSION}</span></div>
   <div class="who"><div class="kn"> </div><div class="nmb">設定</div></div>
 </div>
 <div class="r0"><span>${info}</span></div>
@@ -257,7 +257,9 @@ M.views = (function () {
   }
 
   function ntab(S) {
-    const b = (k, l, on) => `<button class="${on ? 'on' : ''}" data-act="${k}">${l}</button>`;
+    // 右のページを見ているとき、今の並びのタブは「‹ 戻る」になる(見ていた所のまま一覧へ)
+    const b = (k, l, on) => on && S.side === 'R' && k !== 'settings' ? `<button class="on bk" data-act="back" aria-label="一覧へ戻る">${I.back}${l}</button>`
+      : `<button class="${on ? 'on' : ''}" data-act="${k}">${l}</button>`;
     const onL = S.side === 'L' || S.right !== 'settings';
     return b('g-kana', '名刺', onL && S.group === 'kana') + b('g-met', '会った日', onL && S.group === 'met') + b('g-co', '会社', onL && S.group === 'co') + b('settings', '設定', S.side === 'R' && S.right === 'settings');
   }

@@ -5,7 +5,7 @@
     mode: 'spread', side: 'L', tab: 'all', group: 'kana', q: '', sel: null,
     right: 'detail', backSide: false, imp: { stage: 'ask' }, delArm: false, wipeArm: false
   };
-  let app, pgL, pgR, list, kx, cnt, cntu, lbl, tabsEl, grp, qIn, clr, cam, ntab;
+  let app, pgL, pgR, list, kx, cnt, cntu, tabsEl, grp, qIn, clr, cam, ntab;
   let N = 9; // 1ページの行の数(画面の高さで変わる)
   const $ = s => document.querySelector(s);
   const todoList = () => M.data.all().filter(p => p.contact !== 'done').sort((a, b) => M.sortKey(a).localeCompare(M.sortKey(b), 'ja'));
@@ -19,9 +19,6 @@
     const mode = ((w >= 760 && w > h) || w >= 1000) ? 'spread' : 'single';
     if (mode !== S.mode) { S.mode = mode; S.side = 'L'; }
     app.className = `${S.mode} side-${S.side}`;
-    // 閉じた画面では、さがす欄を見出しの1行目へ移し、下のバーは「取り込む」「撮る」の2つにする。開いた画面では下のバーへ戻す
-    const q = qIn.closest('.q'), home = pgL.querySelector(S.mode === 'single' ? '.hd .top' : '.bb');
-    if (q.parentElement !== home) home.prepend(q);
     const ph = pgL.clientHeight;
     const fixed = 88 + 40 + 64, top = 10;
     let n, pt, pb;
@@ -50,7 +47,6 @@
     const shown = gs.reduce((a, g) => a + g.people.length, 0);
     cnt.textContent = (S.q || S.tab !== 'all') ? shown : all.length;
     cntu.textContent = S.q ? '人 見つかりました' : (S.tab !== 'all' ? '人' : '');
-    lbl.textContent = S.q ? 'さがした結果' : '名刺';
     tabsEl.innerHTML = M.views.tabs(S, all.filter(p => p.contact !== 'done').length);
     grp.innerHTML = M.views.groups(S);
     let html = M.views.list(S, gs, all.length);
@@ -316,7 +312,7 @@
       case 'grp': S.group = v; list.scrollTop = 0; render(); break;
       case 'knob': { const o = ['kana', 'met', 'co']; S.group = o[(o.indexOf(S.group) + 1) % o.length]; list.scrollTop = 0; render(); break; }
       case 'g-kana': case 'g-met': case 'g-co':
-        S.group = act.slice(2); if (S.right === 'settings') S.right = 'detail'; side('L'); list.scrollTop = 0; render(); break;
+        S.group = act.slice(2); if (S.right !== 'detail') S.right = 'detail'; side('L'); list.scrollTop = 0; render(); break;
       case 'kana': jumpKana(v); break;
       case 'clr': S.q = ''; qIn.value = ''; render(); break;
       case 'import': S.imp = { stage: 'ask' }; openRight('import'); break;
@@ -397,7 +393,7 @@
   async function boot() {
     app = $('#app'); pgL = $('.pg.L'); pgR = $('.pg.R'); ntab = $('.ntab');
     pgL.innerHTML = M.views.left();
-    list = $('#list'); kx = $('#kx'); cnt = $('#cnt'); cntu = $('#cntu'); lbl = $('#lbl');
+    list = $('#list'); kx = $('#kx'); cnt = $('#cnt'); cntu = $('#cntu');
     tabsEl = $('#tabs'); grp = $('#grp'); qIn = $('#q'); clr = pgL.querySelector('.clr'); cam = $('#cam');
     await M.store.init();
     await M.data.load();

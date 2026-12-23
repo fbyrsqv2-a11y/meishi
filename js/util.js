@@ -1,7 +1,7 @@
 /* 共通の小さな道具(文字・日付・アイコン) */
 'use strict';
 const M = window.M = {};
-M.VERSION = '0.1.7';
+M.VERSION = '0.1.8';
 // 読み取りページ(Claude のアーティファクト)。設定で変えられる
 M.READER = 'https://claude.ai/artifact/L2TcKfShQhPpem7co5qemR';
 
@@ -76,6 +76,8 @@ M.icon = {
   file: svg(18, 1.4, '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/>'),
   x: svg(18, 1.4, '<path d="M6 6l12 12M18 6L6 18"/>'),
   save: svg(18, 1.4, '<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  gear: svg(18, 1.4, '<path d="M4 8h8M17 8h3M4 16h3M12 16h8"/><circle cx="14.5" cy="8" r="2.5"/><circle cx="9.5" cy="16" r="2.5"/>'),
+  pen: svg(15, 1.7, '<path d="M4.5 19.5l1-4L16 5l3 3L8.5 18.5z"/><path d="M13.5 7.5l3 3"/>'),
   back: svg(18, 1.6, '<path d="M15 6l-6 6 6 6"/>'),
   trash: svg(18, 1.4, '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>')
 };
